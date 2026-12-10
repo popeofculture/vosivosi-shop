@@ -1,173 +1,206 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#102B22">
 <meta name="description" content="Discover everyday essentials, exciting finds and Zambian sellers on the VOSIVOSI marketplace.">
-<title>VOSIVOSI | Zambia's Everything Marketplace — V6</title>
+<title>VOSIVOSI | Zambia's Everything Marketplace</title>
+
 <style>
-:root{
-  --cu-dark:#3B2412;--bronze:#8C5A2B;--copper:#B87333;--copper-lt:#E3A57A;--copper-pale:#F6E3D2;
-  --cream:#FBF6F0;--ink:#2B1A10;--muted:#7A6556;--line:#E8D9CA;--green:#183D32;--green-2:#245545;--green-soft:#E8F0EB;--red:#C0392B;
-  --grad:linear-gradient(135deg,#3B2412 0%,#5E3A1C 45%,#7E5026 100%);
+:root {
+  --forest:#102B22;
+  --green:#12392D;
+  --green2:#205743;
+  --orange:#F28C28;
+  --orange2:#FFAD50;
+  --cream:#F5F8F5;
+  --white:#FFFFFF;
+  --ink:#17251F;
+  --muted:#68766F;
+  --line:#DFE7E1;
+  --red:#D94335;
+  --grad:linear-gradient(120deg,#102B22,#163D30 65%,#205743);
 }
 *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+html{scroll-behavior:smooth}
 body{background:var(--cream);color:var(--ink)}
 a{color:inherit;text-decoration:none}
 button{cursor:pointer;font:inherit}
-.wrap{max-width:1280px;margin:0 auto;padding:0 16px}
+.wrap{max-width:1280px;margin:0 auto;padding:0 18px}
 
-.topstrip{background:var(--green);color:#F5E7D8;font-size:12px;padding:7px 0;letter-spacing:.1px}
+/* Announcement */
+.topstrip{background:var(--forest);color:white;font-size:12px;padding:9px 0}
 .topstrip .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
-header{background:var(--grad);position:sticky;top:0;z-index:50;box-shadow:0 3px 14px rgba(35,28,20,.18);border-bottom:1px solid rgba(255,255,255,.18)}
-.hrow{display:flex;align-items:center;gap:14px;padding-top:12px;padding-bottom:12px;flex-wrap:wrap}
-.logo{font-size:26px;font-weight:900;letter-spacing:2px;color:#FFF4E8;text-shadow:0 1px 2px rgba(0,0,0,.3)}
-.logo small{display:block;font-size:9px;letter-spacing:3px;font-weight:600;color:var(--copper-pale);margin-top:-2px}
-.search{flex:1;min-width:240px;display:flex;border-radius:8px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.25)}
-.search select{border:none;background:var(--copper-pale);padding:0 10px;color:var(--ink);font-size:13px;max-width:130px}
-.search input{flex:1;border:none;background:var(--copper-pale);color:var(--ink);padding:12px;font-size:15px;outline:none;min-width:0}
-.search button{border:none;background:var(--green);color:#fff;padding:0 20px;font-weight:750;white-space:nowrap;flex-shrink:0;transition:background .2s}
-.search button:hover{background:var(--green-2)}
-.hlinks{display:flex;gap:16px;align-items:center;color:#FFF4E8;font-size:13px}
+
+/* Header */
+header{background:var(--grad);position:sticky;top:0;z-index:50;border-bottom:2px solid var(--orange);box-shadow:0 4px 16px rgba(0,0,0,.15)}
+.hrow{display:flex;align-items:center;gap:18px;padding-top:15px;padding-bottom:15px;flex-wrap:wrap}
+.logo{font-size:29px;font-weight:950;letter-spacing:2.5px;color:white}
+.logo small{display:block;font-size:9px;letter-spacing:2.8px;font-weight:700;color:var(--orange2);margin-top:2px}
+.search{flex:1;min-width:230px;display:flex;border-radius:9px;overflow:hidden;background:white;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.search select{border:none;background:#F1F5F1;padding:0 10px;color:var(--ink);font-size:13px;max-width:125px}
+.search input{flex:1;border:none;background:white;color:var(--ink);padding:13px;font-size:14px;outline:none;min-width:0}
+.search button{border:none;background:var(--orange);color:var(--forest);padding:0 23px;font-weight:850}
+.search button:hover{background:var(--orange2)}
+.hlinks{display:flex;gap:15px;align-items:center;color:white;font-size:13px}
 .hlinks b{display:block;font-size:14px}
-.cartbtn{position:relative;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.4);color:#fff;padding:9px 14px;border-radius:8px;font-weight:700}
-.cartbtn span{background:var(--green);color:#fff;border-radius:10px;padding:2px 8px;margin-left:6px;font-size:12px}
-nav.cats{background:var(--green);border-top:1px solid rgba(255,255,255,.12);border-bottom:1px solid rgba(24,61,50,.18)}
-nav.cats .wrap{display:flex;gap:4px;overflow-x:auto}
-nav.cats a{color:#EAF1EC;padding:12px 15px;font-size:14px;white-space:nowrap;border-bottom:3px solid transparent;font-weight:550;transition:background .18s,color .18s}
-nav.cats a:hover,nav.cats a.on{border-color:var(--copper-lt);color:#fff;background:rgba(255,255,255,.10)}
+.cartbtn{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.35);color:white;padding:10px 14px;border-radius:8px;font-weight:750}
+.cartbtn span{background:var(--orange);color:var(--forest);border-radius:20px;padding:3px 8px;margin-left:5px;font-size:12px}
 
-.hero{display:grid;grid-template-columns:2fr 1fr;gap:16px;margin:18px 0}
-.banner{border-radius:14px;padding:36px;color:#FFF4E8;background:var(--grad);min-height:260px;display:flex;flex-direction:column;justify-content:center;gap:12px;position:relative;overflow:hidden}
-.banner::after{content:"";position:absolute;right:-60px;top:-60px;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,rgba(255,235,210,.35),transparent 70%)}
-.banner h1{font-size:34px;line-height:1.15;max-width:420px;position:relative}
-.banner p{max-width:380px;opacity:.9;position:relative}
-.cta{align-self:flex-start;background:#FFF4E8;color:var(--cu-dark);border:none;padding:12px 24px;border-radius:8px;font-weight:800;position:relative}
-.cta:hover{background:#fff}
-.side{display:grid;gap:16px}
-.mini{border-radius:14px;padding:20px;border:1px solid var(--line);border-left:4px solid var(--green);background:linear-gradient(160deg,#fff 0%,#F8EEE4 100%);box-shadow:0 3px 12px rgba(59,36,18,.045)}
-.mini h3{color:var(--bronze);font-size:17px}
-.mini p{font-size:13px;color:var(--muted);margin-top:4px}
+/* Navigation */
+nav.cats{background:var(--green);border-bottom:1px solid rgba(255,255,255,.1)}
+nav.cats .wrap{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none}
+nav.cats .wrap::-webkit-scrollbar{display:none}
+nav.cats a{color:#EDF4EF;padding:13px 16px;font-size:13px;white-space:nowrap;border-bottom:3px solid transparent;font-weight:650}
+nav.cats a:hover,nav.cats a.on{border-color:var(--orange);color:var(--orange2);background:rgba(255,255,255,.07)}
 
-.perks{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:22px}
-.perk{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 15px;font-size:13px;box-shadow:0 2px 8px rgba(59,36,18,.035);transition:transform .2s,border-color .2s}
-.perk b{display:block;color:var(--green);margin-bottom:3px}
+/* Hero */
+.hero{display:grid;grid-template-columns:2fr 1fr;gap:17px;margin:22px 0}
+#heroCarousel{position:relative;display:block;overflow:hidden;isolation:isolate;touch-action:pan-y;padding:0;min-height:365px;background:var(--forest);border:1px solid rgba(242,140,40,.55);border-radius:16px;box-shadow:0 12px 28px rgba(16,43,34,.13)}
+.hero-slides{display:grid;width:100%;min-height:inherit}
+.hero-slide{grid-area:1/1;position:relative;min-height:inherit;display:flex;align-items:center;padding:42px 65px;opacity:0;visibility:hidden;transform:translateX(3%);pointer-events:none;transition:opacity .45s ease,transform .45s ease,visibility .45s}
+.hero-slide.is-active{opacity:1;visibility:visible;transform:none;pointer-events:auto}
+.hero-slide::before{content:"";position:absolute;inset:0;z-index:0;background:linear-gradient(90deg,rgba(10,35,26,.97) 0%,rgba(10,35,26,.87) 40%,rgba(10,35,26,.28) 100%),var(--img) var(--pos,center)/cover no-repeat}
+.hero-slide-market{--img:url("images/market.webp");--pos:center 48%}
+.hero-slide-products{--img:url("images/products.webp");--pos:center 54%}
+.hero-slide-sellers{--img:url("images/sellers.webp");--pos:center 48%}
+.banner-copy{position:relative;z-index:1;max-width:500px}
+.hero-kicker{display:inline-block;color:var(--orange2);font-size:10px;font-weight:850;letter-spacing:2px;margin-bottom:15px}
+.hero-slide h1{color:white;font-size:clamp(32px,3.5vw,46px);line-height:1.08;letter-spacing:-1.2px;max-width:480px}
+.hero-slide h1 em{color:var(--orange2);font-style:normal}
+.hero-slide p{max-width:430px;margin-top:15px;color:#F3F7F4;font-size:15px;line-height:1.6}
+.cta{display:inline-block;margin-top:18px;background:var(--orange);color:var(--forest);border:none;padding:14px 22px;border-radius:8px;font-weight:850;transition:.2s}
+.cta:hover{background:var(--orange2);transform:translateY(-2px)}
+.hero-image-credit{position:absolute;z-index:1;right:18px;bottom:16px;color:rgba(255,255,255,.8);font-size:9px;letter-spacing:2px;font-weight:800}
+.hero-arrow{position:absolute;z-index:4;top:50%;transform:translateY(-50%);width:40px;height:40px;border:1px solid rgba(255,255,255,.5);border-radius:50%;background:rgba(13,38,30,.8);color:white;font-size:27px;display:grid;place-items:center}
+.hero-prev{left:12px}
+.hero-next{right:12px}
+.hero-dots{position:absolute;z-index:5;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:8px;padding:7px 11px;border-radius:30px;background:rgba(9,35,28,.65)}
+.hero-dot{width:8px;height:8px;padding:0;border:0;border-radius:20px;background:rgba(255,255,255,.6)}
+.hero-dot.is-active{width:24px;background:var(--orange)}
+.side{display:grid;gap:15px}
+.mini{border-radius:14px;padding:23px;border:1px solid var(--line);border-left:4px solid var(--orange);background:linear-gradient(145deg,#fff,#EDF4EF);box-shadow:0 4px 15px rgba(16,43,34,.05);display:flex;flex-direction:column;justify-content:center}
+.mini h3{color:var(--green);font-size:18px}
+.mini p{font-size:13px;color:var(--muted);margin-top:7px;line-height:1.5}
 
-h2.sec{font-size:22px;margin:30px 0 14px;display:flex;justify-content:space-between;align-items:baseline;color:var(--ink);letter-spacing:-.35px}
-h2.sec a{font-size:13px;color:var(--green);font-weight:700}
-.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
-.tile{background:#fff;border:1px solid var(--line);border-radius:13px;padding:17px 8px;text-align:center;cursor:pointer;transition:transform .2s,border-color .2s,box-shadow .2s;box-shadow:0 2px 8px rgba(59,36,18,.035)}
-.tile:hover{border-color:var(--green);box-shadow:0 7px 18px rgba(24,61,50,.12);transform:translateY(-3px)}
-.tile .ic{width:54px;height:54px;border-radius:16px;margin:0 auto 10px;background:linear-gradient(145deg,var(--green),var(--green-2));color:#fff;display:flex;align-items:center;justify-content:center;font-size:24px;box-shadow:0 4px 10px rgba(24,61,50,.16)}
-.tile div:last-child{font-size:13px;font-weight:600}
+/* Benefits */
+.perks{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:22px 0}
+.perk{background:white;border:1px solid var(--line);border-radius:10px;padding:16px;font-size:13px;box-shadow:0 2px 8px rgba(16,43,34,.035)}
+.perk b{display:block;color:var(--green2);margin-bottom:5px}
 
+/* Sections */
+h2.sec{font-size:23px;margin:32px 0 16px;display:flex;justify-content:space-between;align-items:baseline;color:var(--forest);letter-spacing:-.4px}
+h2.sec a{font-size:13px;color:var(--green2);font-weight:750}
+
+/* Categories */
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:13px}
+.tile{background:white;border:1px solid var(--line);border-radius:13px;padding:18px 8px;text-align:center;cursor:pointer;transition:.2s;box-shadow:0 2px 8px rgba(16,43,34,.035)}
+.tile:hover{border-color:var(--orange);transform:translateY(-3px);box-shadow:0 8px 24px rgba(16,43,34,.09)}
+.tile .ic{width:54px;height:54px;border-radius:16px;margin:0 auto 10px;background:linear-gradient(145deg,var(--green),var(--green2));color:white;display:flex;align-items:center;justify-content:center;font-size:24px}
+.tile div:last-child{font-size:13px;font-weight:700}
+
+/* Products */
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px}
-.card{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;position:relative;transition:transform .2s,border-color .2s,box-shadow .2s;box-shadow:0 2px 9px rgba(59,36,18,.035)}
-.card:hover{border-color:rgba(24,61,50,.35);box-shadow:0 9px 22px rgba(24,61,50,.11);transform:translateY(-3px)}
-.badge{position:absolute;top:10px;left:10px;background:var(--red);color:#fff;font-size:11px;font-weight:800;padding:3px 8px;border-radius:5px;z-index:2}
-.img{height:190px;background:linear-gradient(145deg,#F8F1E9,#E9EFEA);display:flex;align-items:center;justify-content:center;color:var(--green);font-size:13px;font-weight:650;cursor:pointer;letter-spacing:.2px}
+.card{background:white;border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;position:relative;transition:.2s;box-shadow:0 2px 9px rgba(16,43,34,.035)}
+.card:hover{border-color:var(--orange);box-shadow:0 9px 22px rgba(16,43,34,.11);transform:translateY(-3px)}
+.badge{position:absolute;top:10px;left:10px;background:var(--orange);color:var(--forest);font-size:11px;font-weight:850;padding:4px 9px;border-radius:5px;z-index:2}
+.img{height:190px;background:linear-gradient(145deg,#E8F0EA,#F7F9F7);display:flex;align-items:center;justify-content:center;color:var(--green2);font-size:13px;font-weight:700;cursor:pointer;padding:15px;text-align:center}
 .img img{width:100%;height:100%;object-fit:cover}
-.info{padding:12px 14px 14px;display:flex;flex-direction:column;gap:5px;flex:1}
-.title{font-size:14px;font-weight:600;line-height:1.35;min-height:38px}
+.info{padding:13px 14px 15px;display:flex;flex-direction:column;gap:6px;flex:1}
+.title{font-size:14px;font-weight:700;line-height:1.4;min-height:39px}
 .vendor{font-size:12px;color:var(--muted)}
-.stars{color:var(--copper);font-size:13px;letter-spacing:1px}
-.stars i{color:var(--muted);font-style:normal;font-size:12px;letter-spacing:0;margin-left:4px}
-.price{font-size:20px;font-weight:800;color:var(--green);margin-top:auto;letter-spacing:-.25px}
+.stars{color:#E98A22;font-size:13px}
+.stars i{color:var(--muted);font-style:normal;font-size:12px;margin-left:4px}
+.price{font-size:20px;font-weight:850;color:var(--green);margin-top:auto}
 .price s{font-size:12px;color:var(--muted);font-weight:400;margin-left:6px}
-.ship{font-size:11px;color:var(--green);font-weight:700}
-.add{border:none;background:var(--green);color:#fff;padding:11px;border-radius:8px;font-weight:750;margin-top:7px;transition:background .2s,transform .2s}
-.add:hover{background:var(--green-2);transform:translateY(-1px)}
+.ship{font-size:11px;color:var(--green2);font-weight:750}
+.add{border:none;background:var(--green);color:white;padding:11px;border-radius:8px;font-weight:800;margin-top:7px;transition:.2s}
+.add:hover{background:var(--orange);color:var(--forest)}
+.empty{text-align:center;color:var(--muted);padding:40px 0}
 
-.promo{margin:34px 0;border-radius:16px;padding:32px;background:linear-gradient(120deg,var(--green) 0%,#214B3D 65%,#315B49 100%);color:#F7F3EA;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;border:1px solid rgba(227,165,122,.65);box-shadow:0 8px 22px rgba(24,61,50,.13)}
-.promo h3{font-size:22px;color:#F0C39F;margin-bottom:5px}
+/* Seller promotion */
+.promo{margin:36px 0;border-radius:16px;padding:34px;background:linear-gradient(120deg,#102B22,#163D30 65%,#205743);color:white;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;border:1px solid var(--orange);box-shadow:0 8px 22px rgba(16,43,34,.13)}
+.promo h3{font-size:23px;color:var(--orange2);margin-bottom:7px}
+.promo p{line-height:1.5;font-size:14px}
 
-footer{background:var(--green);color:#EAF1EC;margin-top:42px;padding:40px 0 22px;font-size:13px}
+/* Footer */
+footer{background:#0D261E;color:#EAF1EC;margin-top:42px;padding:40px 0 22px;font-size:13px}
 .fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:24px}
-footer h4{color:#F0C39F;margin-bottom:12px;font-size:14px}
-footer li{list-style:none;margin:6px 0;opacity:.85}
+footer h4{color:var(--orange2);margin-bottom:12px;font-size:14px}
+footer li{list-style:none;margin:7px 0;opacity:.85}
 .pay{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
-.pay span{background:rgba(255,255,255,.09);border:1px solid rgba(240,195,159,.38);padding:5px 10px;border-radius:6px;font-size:12px}
-.copy{border-top:1px solid rgba(240,195,159,.25);margin-top:26px;padding-top:16px;text-align:center;opacity:.75}
+.pay span{background:rgba(255,255,255,.09);border:1px solid rgba(242,140,40,.4);padding:6px 10px;border-radius:6px;font-size:12px}
+.copy{border-top:1px solid rgba(242,140,40,.25);margin-top:26px;padding-top:16px;text-align:center;opacity:.75}
 
-.overlay{position:fixed;inset:0;background:rgba(43,26,16,.55);display:none;z-index:200}
-.drawer{position:fixed;top:0;right:0;height:100%;width:min(400px,100%);background:#fff;z-index:210;transform:translateX(100%);transition:.25s;display:flex;flex-direction:column}
+/* Cart */
+.overlay{position:fixed;inset:0;background:rgba(16,43,34,.6);display:none;z-index:200}
+.drawer{position:fixed;top:0;right:0;height:100%;width:min(400px,100%);background:white;z-index:210;transform:translateX(100%);transition:.25s;display:flex;flex-direction:column}
 .drawer.open{transform:none}
-.dh{background:var(--green);color:#fff;padding:16px;display:flex;justify-content:space-between;align-items:center;font-weight:800}
-.dh button{background:none;border:none;color:#fff;font-size:24px}
+.dh{background:var(--green);color:white;padding:16px;display:flex;justify-content:space-between;align-items:center;font-weight:800}
+.dh button{background:none;border:none;color:white;font-size:24px}
 .items{flex:1;overflow-y:auto;padding:12px 16px}
 .ci{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
-.ci .t{flex:1}.ci b{color:var(--bronze)}
+.ci .t{flex:1}
+.ci b{color:var(--green2)}
 .qty{display:flex;align-items:center;gap:6px;margin-top:4px}
-.qty button{width:24px;height:24px;border:1px solid var(--copper);background:var(--copper-pale);border-radius:5px}
+.qty button{width:24px;height:24px;border:1px solid var(--orange);background:#FFF0DF;border-radius:5px}
 .df{padding:16px;border-top:1px solid var(--line)}
 .tot{display:flex;justify-content:space-between;font-weight:800;font-size:18px;margin-bottom:10px}
-.pay-btn{width:100%;border:none;background:var(--green);color:#fff;padding:14px;border-radius:8px;font-weight:800;font-size:15px}
-.empty{text-align:center;color:var(--muted);padding:40px 0}
-.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--green);color:#fff;padding:12px 22px;border-radius:8px;z-index:300;transition:.3s;font-weight:600;box-shadow:0 6px 18px rgba(24,61,50,.22)}
+.pay-btn{width:100%;border:none;background:var(--green);color:white;padding:14px;border-radius:8px;font-weight:800;font-size:15px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--green);color:white;padding:12px 22px;border-radius:8px;z-index:300;transition:.3s;font-weight:600;box-shadow:0 6px 18px rgba(16,43,34,.22)}
 .toast.show{transform:translateX(-50%)}
 
+/* Tablet */
 @media(max-width:820px){
-  .hero{grid-template-columns:1fr}.side{grid-template-columns:1fr 1fr}
-  .perks{grid-template-columns:1fr 1fr}.hlinks .acct{display:none}
-  .banner{padding:24px}.banner h1{font-size:26px}
-  .grid{grid-template-columns:repeat(2,1fr);gap:10px}.img{height:140px}
+  .hero{grid-template-columns:1fr}
+  .side{grid-template-columns:1fr 1fr}
+  .perks{grid-template-columns:1fr 1fr}
+  .hlinks .acct{display:none}
+  .hero-slide{padding:30px 52px 44px}
+  .hero-slide h1{font-size:34px}
+  #heroCarousel{min-height:315px}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .img{height:145px}
 }
 
-/* VOSIVOSI design refinement — copper, cream and coal green */
-:focus-visible{outline:3px solid #D99A68;outline-offset:2px}
-button,.tile,.card{ -webkit-tap-highlight-color:transparent }
-.topstrip .wrap{align-items:center}
-.search:focus-within{box-shadow:0 0 0 3px rgba(24,61,50,.18),0 2px 8px rgba(0,0,0,.12)}
-.banner{box-shadow:0 8px 22px rgba(80,48,22,.10)}
-.banner h1{letter-spacing:-.8px}
-.banner p{line-height:1.5}
-.cta{box-shadow:0 3px 9px rgba(40,25,12,.12);transition:transform .18s,box-shadow .18s}
-.cta:hover{transform:translateY(-2px);box-shadow:0 6px 14px rgba(40,25,12,.16)}
-.perk:hover{border-color:rgba(24,61,50,.3);transform:translateY(-2px)}
-.info{gap:6px}
-.badge{box-shadow:0 2px 7px rgba(0,0,0,.12)}
-nav.cats .wrap{scrollbar-width:none}
-nav.cats .wrap::-webkit-scrollbar{display:none}
-@media(max-width:1024px){
-  /* Keep the tablet search bar balanced: no narrow white input sliver. */
-  .search select{max-width:100px;padding:0 8px}
-  .search button{padding-left:14px;padding-right:14px}
-  .search input{min-width:70px;background:var(--copper-pale)}
-}
-@media(max-width:820px){
-  .hrow{gap:11px}
-  .logo{font-size:24px}
-  .search{order:3;flex:0 0 100%;min-width:0}
-  .hlinks{margin-left:auto}
-  .hero{gap:12px}
-  .banner{min-height:235px}
-}
+/* Mobile */
 @media(max-width:560px){
   .wrap{padding-left:13px;padding-right:13px}
   .topstrip{font-size:11px}
-  .topstrip .wrap{gap:4px}
-  .topstrip .wrap span:last-child{line-height:1.35}
+  .topstrip .wrap{gap:5px}
   .hrow{padding-top:11px;padding-bottom:11px;gap:10px}
   .logo{font-size:23px;letter-spacing:1.7px}
-  .logo small{font-size:8px;letter-spacing:2.4px}
+  .logo small{font-size:8px;letter-spacing:2.2px}
   .search{order:3;flex:0 0 100%;min-width:0}
-  .search select{max-width:105px;font-size:12px;padding:0 7px}
-  .search input{padding:12px 10px;font-size:14px}
+  .search select{max-width:95px;font-size:12px;padding:0 6px}
+  .search input{padding:12px 9px;font-size:13px}
   .search button{padding:0 13px;font-size:13px}
   .hlinks{margin-left:auto;gap:8px}
   .cartbtn{padding:8px 10px;font-size:12px}
-  nav.cats a{padding:11px 12px;font-size:13px}
-  .hero{margin:14px 0;grid-template-columns:1fr}
-  .banner{min-height:225px;padding:23px 21px;border-radius:13px}
-  .banner h1{font-size:27px;max-width:340px}
-  .banner p{font-size:14px;max-width:330px}
+  nav.cats a{padding:12px;font-size:13px}
+  .hero{margin:14px 0;grid-template-columns:1fr;gap:11px}
+  #heroCarousel{min-height:0}
+  .hero-slide{display:block;padding:196px 22px 48px}
+  .hero-slide::before{inset:0 0 auto;height:182px;background:linear-gradient(180deg,rgba(18,57,45,0) 55%,#12392D 100%),var(--img) var(--pos,center)/cover no-repeat}
+  .hero-slide-market{--pos:66% 30%}
+  .hero-slide-products{--pos:62% 40%}
+  .hero-slide-sellers{--pos:62% 35%}
+  .hero-kicker{font-size:9px;letter-spacing:1.5px;margin-bottom:10px}
+  .hero-slide h1{font-size:28px}
+  .hero-slide p{font-size:14px;margin-top:10px}
+  .hero-slide .cta{padding:12px 15px;font-size:13px}
+  .hero-image-credit{top:156px;bottom:auto;right:12px}
+  .hero-arrow{top:91px;width:31px;height:31px;font-size:21px}
+  .hero-dots{bottom:10px}
   .side{grid-template-columns:1fr 1fr;gap:9px}
   .mini{padding:14px 12px;border-radius:11px}
   .mini h3{font-size:14px}
   .mini p{font-size:12px;line-height:1.4}
-  .perks{gap:8px;margin-bottom:18px}
+  .perks{gap:8px;margin:18px 0}
   .perk{padding:11px 10px;font-size:11px;line-height:1.4}
-  h2.sec{font-size:19px;margin:24px 0 12px}
+  h2.sec{font-size:19px;margin:25px 0 12px}
   .tiles{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
   .tile{padding:12px 4px;border-radius:11px}
   .tile .ic{width:43px;height:43px;border-radius:13px;font-size:20px;margin-bottom:7px}
@@ -178,182 +211,89 @@ nav.cats .wrap::-webkit-scrollbar{display:none}
   .title{font-size:12px;min-height:34px}
   .vendor{font-size:10px}
   .stars{font-size:11px}
-  .stars i{font-size:10px}
   .price{font-size:17px}
   .ship{font-size:10px}
   .add{padding:10px 7px;font-size:12px}
   .promo{padding:22px 18px;margin:25px 0;border-radius:13px}
   .promo h3{font-size:19px}
-  .promo p{font-size:13px;line-height:1.45}
+  .promo p{font-size:13px}
   footer{padding:32px 0 18px;margin-top:32px}
   .fgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 16px}
 }
 @media(max-width:360px){
   .side{grid-template-columns:1fr}
   .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .banner h1{font-size:24px}
-  .cartbtn{padding:7px 8px}
-}
-
-
-
-/* ===== Category rail, tiles, motion ===== */
-nav.cats .wrap{overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity;scrollbar-width:none}
-nav.cats .wrap::-webkit-scrollbar{display:none}
-nav.cats{position:relative}
-nav.cats a{flex:0 0 auto;scroll-snap-align:start}
-.tile{min-height:126px}
-.tile .ic{transition:transform .2s,box-shadow .2s}
-.tile:hover .ic{transform:translateY(-2px);box-shadow:0 7px 16px rgba(24,61,50,.22)}
-h2.sec,#tiles{scroll-margin-top:100px}
-@media(max-width:560px){
-  nav.cats .wrap{padding-left:13px;padding-right:13px}
-  nav.cats a{padding:12px 14px;font-size:13px}
+  .hero-slide h1{font-size:25px}
 }
 @media(prefers-reduced-motion:reduce){
-  *,*::before,*::after{scroll-behavior:auto !important;transition-duration:.01ms !important}
+  *,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important}
 }
-
-/* ===== Hero carousel (single source of truth) ===== */
-#heroCarousel{
-  position:relative;display:block;overflow:hidden;isolation:isolate;touch-action:pan-y;
-  padding:0;min-height:350px;background:#12392D;
-  border:1px solid rgba(227,165,122,.55);box-shadow:0 12px 28px rgba(24,61,50,.16);
-}
-#heroCarousel::after{display:none}
-#heroCarousel .hero-slides{display:grid;width:100%;min-height:inherit}
-#heroCarousel .hero-slide{
-  grid-area:1/1;position:relative;min-height:inherit;display:flex;align-items:center;
-  padding:40px 64px 48px;
-  opacity:0;visibility:hidden;transform:translateX(3.5%);pointer-events:none;
-  transition:opacity .42s ease,transform .42s ease,visibility .42s;
-}
-#heroCarousel .hero-slide.is-active{opacity:1;visibility:visible;transform:none;pointer-events:auto}
-
-/* image layer fills the whole slide; dark-green fade keeps the text readable */
-#heroCarousel .hero-slide::before{
-  content:"";position:absolute;inset:0;z-index:0;
-  background:
-    linear-gradient(90deg,rgba(10,43,32,.96) 0%,rgba(10,43,32,.88) 35%,rgba(10,43,32,.28) 72%,rgba(10,43,32,.08) 100%),
-    var(--img) var(--pos,center)/cover no-repeat;
-}
-.hero-slide-market  {--img:url("images/market.webp");  --pos:center 48%}
-.hero-slide-products{--img:url("images/products.webp");--pos:center 54%}
-.hero-slide-sellers {--img:url("images/sellers.webp"); --pos:center 48%}
-
-#heroCarousel .banner-copy{position:relative;z-index:1;max-width:485px}
-#heroCarousel .hero-kicker{display:inline-block;color:#FFC078;font-size:10px;font-weight:800;letter-spacing:2.1px;margin-bottom:14px}
-#heroCarousel h1{max-width:470px;font-size:clamp(32px,3.25vw,44px);line-height:1.08;letter-spacing:-1.2px;text-wrap:balance;text-shadow:0 2px 14px rgba(0,0,0,.22)}
-#heroCarousel h1 em{font-style:normal;color:#F4B078}
-#heroCarousel p{max-width:420px;margin-top:14px;font-size:15px;line-height:1.55;color:#FFF8F0;text-shadow:0 1px 5px rgba(0,0,0,.35)}
-#heroCarousel .cta{margin-top:10px;padding:14px 22px;border-radius:9px;background:#FF9B24;color:#183126;border:1px solid rgba(255,255,255,.42);box-shadow:0 5px 16px rgba(0,0,0,.2)}
-#heroCarousel .cta:hover{background:#FFB34F;transform:translateY(-1px)}
-#heroCarousel .cta span{font-size:18px;margin-left:8px}
-#heroCarousel .hero-image-credit{position:absolute;z-index:1;right:18px;bottom:14px;color:rgba(255,248,240,.8);font-size:9px;letter-spacing:2px;font-weight:700;text-shadow:0 1px 4px #17392D}
-
-#heroCarousel .hero-arrow{
-  position:absolute;z-index:4;top:50%;transform:translateY(-50%);width:42px;height:42px;
-  border:1px solid rgba(255,255,255,.58);border-radius:50%;background:rgba(14,49,38,.78);
-  color:#FFF8F0;font-size:29px;line-height:1;display:grid;place-items:center;cursor:pointer;box-shadow:0 3px 12px rgba(0,0,0,.18);
-}
-#heroCarousel .hero-prev{left:13px}
-#heroCarousel .hero-next{right:13px}
-#heroCarousel .hero-dots{position:absolute;z-index:5;left:50%;bottom:15px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:30px;background:rgba(9,35,28,.48)}
-#heroCarousel .hero-dot{width:8px;height:8px;padding:0;border:0;border-radius:20px;background:rgba(255,248,240,.62);cursor:pointer;transition:width .25s ease,background .25s ease}
-#heroCarousel .hero-dot.is-active{width:23px;background:#FFAD50}
-#heroCarousel button:focus-visible{outline:3px solid #FFBF73;outline-offset:3px}
-@media(prefers-reduced-motion:reduce){#heroCarousel .hero-slide,#heroCarousel .hero-dot{transition:none}}
-
-/* tablet */
-@media(max-width:820px){
-  #heroCarousel{min-height:315px}
-  #heroCarousel .hero-slide{padding:29px 52px 43px}
-  #heroCarousel h1{font-size:34px}
-  #heroCarousel .hero-arrow{width:35px;height:35px;font-size:24px}
-  #heroCarousel .hero-prev{left:8px}
-  #heroCarousel .hero-next{right:8px}
-  #heroCarousel .hero-dots{bottom:10px}
-  .hero-slide-market{--pos:61% center}
-  .hero-slide-products{--pos:65% center}
-  .hero-slide-sellers{--pos:62% center}
-}
-
-/* phone: picture on top, text underneath, so copy never covers faces or products */
-@media(max-width:560px){
-  #heroCarousel{min-height:0}
-  #heroCarousel .hero-slide{display:block;padding:196px 22px 44px}
-  #heroCarousel .hero-slide::before{
-    inset:0 0 auto 0;height:182px;
-    background:
-      linear-gradient(180deg,rgba(18,57,45,0) 55%,#12392D 100%),
-      var(--img) var(--pos,center)/cover no-repeat;
-  }
-  .hero-slide-market{--pos:66% 30%}
-  .hero-slide-products{--pos:62% 40%}
-  .hero-slide-sellers{--pos:62% 35%}
-  #heroCarousel .banner-copy{max-width:none}
-  #heroCarousel .hero-kicker{font-size:9px;letter-spacing:1.5px;margin-bottom:10px}
-  #heroCarousel h1{max-width:none;font-size:28px}
-  #heroCarousel p{max-width:none;font-size:14px;margin-top:10px}
-  #heroCarousel .cta{padding:13px 16px;font-size:13px}
-  #heroCarousel .hero-image-credit{top:156px;bottom:auto;right:12px}
-  #heroCarousel .hero-arrow{top:91px;width:30px;height:30px;font-size:21px}
-  #heroCarousel .hero-dots{bottom:10px}
-}
-
+:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
 </style>
 </head>
+
 <body>
 
-<div class="topstrip"><div class="wrap"><span>📍 Deliver to: Lusaka</span><span>Free delivery in Lusaka on orders over K500 · Pay with MTN, Airtel or Zamtel Money</span></div></div>
+<div class="topstrip">
+  <div class="wrap">
+    <span>📍 Deliver to: Lusaka</span>
+    <span>Discover more across Zambia · Mobile Money payment options</span>
+  </div>
+</div>
 
 <header>
   <div class="wrap hrow">
     <a class="logo" href="#">VOSIVOSI<small>THE EVERYTHING STORE · ZAMBIA</small></a>
     <div class="search">
-      <select id="scat"><option>All</option></select>
+      <select id="scat"><option value="All">All</option></select>
       <input id="q" placeholder="Search VOSIVOSI for anything...">
       <button id="sbtn">Search</button>
     </div>
     <div class="hlinks">
       <div class="acct">Hello, Sign in<b>Account &amp; Orders</b></div>
-      <button class="cartbtn" id="cartbtn">🛒 Cart<span id="count">0</span></button>
+      <button class="cartbtn" id="cartbtn">🛒 Cart <span id="count">0</span></button>
     </div>
   </div>
 </header>
+
 <nav class="cats"><div class="wrap" id="nav"></div></nav>
 
-<div class="wrap">
+<main class="wrap">
+
   <section class="hero">
-    <div class="banner banner-showcase" id="heroCarousel" aria-roledescription="carousel" aria-label="VOSIVOSI marketplace highlights">
+    <div class="banner" id="heroCarousel" aria-roledescription="carousel" aria-label="VOSIVOSI marketplace highlights">
       <div class="hero-slides" aria-live="polite">
+
         <article class="hero-slide hero-slide-market is-active" aria-hidden="false">
           <div class="banner-copy">
             <span class="hero-kicker">SHOP SMART · LIVE BETTER</span>
             <h1>Zambia, your <em>marketplace is here.</em></h1>
             <p>From everyday essentials to exciting new finds, discover more in one place.</p>
-            <button class="cta" onclick="document.getElementById('tiles').scrollIntoView({behavior:'smooth',block:'start'})">Explore the marketplace <span aria-hidden="true">→</span></button>
+            <button class="cta" data-scroll="tiles">Explore the marketplace →</button>
           </div>
-          <span class="hero-image-credit" aria-hidden="true">VOSIVOSI · ZAMBIA</span>
+          <span class="hero-image-credit">VOSIVOSI · ZAMBIA</span>
         </article>
+
         <article class="hero-slide hero-slide-products" aria-hidden="true">
           <div class="banner-copy">
             <span class="hero-kicker">GOOD FINDS FOR EVERYDAY LIFE</span>
             <h1>Find what makes life <em>easier.</em></h1>
             <p>Explore phones, fashion, home upgrades, beauty and power essentials from one marketplace.</p>
-            <button class="cta" onclick="document.getElementById('tiles').scrollIntoView({behavior:'smooth',block:'start'})">Shop popular categories <span aria-hidden="true">→</span></button>
+            <button class="cta" data-scroll="tiles">Shop popular categories →</button>
           </div>
-          <span class="hero-image-credit" aria-hidden="true">PRODUCTS FOR EVERYDAY LIFE</span>
+          <span class="hero-image-credit">PRODUCTS FOR EVERYDAY LIFE</span>
         </article>
+
         <article class="hero-slide hero-slide-sellers" aria-hidden="true">
           <div class="banner-copy">
             <span class="hero-kicker">LOCAL SELLERS · MORE TO DISCOVER</span>
             <h1>Shop local. <em>Discover more.</em></h1>
             <p>Meet the people behind the products and discover sellers bringing more choice to shoppers across Zambia.</p>
-            <button class="cta" onclick="document.querySelector('.promo').scrollIntoView({behavior:'smooth',block:'center'})">Discover local sellers <span aria-hidden="true">→</span></button>
+            <button class="cta" data-scroll="sellerPromo">Discover local sellers →</button>
           </div>
-          <span class="hero-image-credit" aria-hidden="true">ZAMBIAN MARKETPLACE</span>
+          <span class="hero-image-credit">ZAMBIAN MARKETPLACE</span>
         </article>
+
       </div>
       <button class="hero-arrow hero-prev" type="button" aria-label="Previous banner">‹</button>
       <button class="hero-arrow hero-next" type="button" aria-label="Next banner">›</button>
@@ -363,38 +303,70 @@ h2.sec,#tiles{scroll-margin-top:100px}
         <button class="hero-dot" type="button" aria-label="Show banner 3" aria-pressed="false"></button>
       </div>
     </div>
+
     <div class="side">
-      <div class="mini"><h3>Sell on VOSIVOSI</h3><p>Open your shop and reach buyers from Livingstone to Kitwe.</p></div>
-      <div class="mini"><h3>Load-shedding ready</h3><p>Power banks, solar kits and inverters in one place.</p></div>
+      <div class="mini">
+        <h3>Sell on VOSIVOSI</h3>
+        <p>Open your shop and reach buyers from Livingstone to Kitwe.</p>
+      </div>
+      <div class="mini">
+        <h3>Load-shedding ready</h3>
+        <p>Power banks, solar kits and inverters in one place.</p>
+      </div>
     </div>
   </section>
 
   <section class="perks">
-    <div class="perk"><b>Mobile Money</b>Pay with MTN, Airtel, Zamtel</div>
+    <div class="perk"><b>Mobile Money</b>MTN, Airtel and Zamtel payment options</div>
     <div class="perk"><b>Nationwide delivery</b>Lusaka, Copperbelt and beyond</div>
-    <div class="perk"><b>Pay on collection</b>Pickup points in major towns</div>
-    <div class="perk"><b>Easy returns</b>7-day return on eligible items</div>
+    <div class="perk"><b>Local marketplace</b>Discover Zambian sellers</div>
+    <div class="perk"><b>More choice</b>Everyday products in one place</div>
   </section>
 
   <h2 class="sec">Shop by category</h2>
   <div class="tiles" id="tiles"></div>
 
-  <h2 class="sec" id="deals"><span id="gtitle">Today's deals</span><a href="#" id="reset">View all</a></h2>
+  <h2 class="sec" id="deals">
+    <span id="gtitle">Today's deals</span>
+    <a href="#" id="reset">View all</a>
+  </h2>
   <div class="grid" id="grid"></div>
 
-  <div class="promo">
-    <div><h3>Become a VOSIVOSI seller</h3><p>List your products, we handle the storefront.</p></div>
-    <button class="cta" style="position:static">Start selling</button>
+  <div class="promo" id="sellerPromo">
+    <div>
+      <h3>Become a VOSIVOSI seller</h3>
+      <p>List your products and reach shoppers across Zambia.</p>
+    </div>
+    <button class="cta" type="button" onclick="toast('Seller registration coming soon')">Start selling</button>
   </div>
-</div>
+
+</main>
 
 <footer>
   <div class="wrap">
     <div class="fgrid">
-      <div><h4>VOSIVOSI</h4><ul><li>About us</li><li>Careers</li><li>Sell with us</li></ul></div>
-      <div><h4>Help</h4><ul><li>Track my order</li><li>Delivery info</li><li>Returns</li><li>Contact support</li></ul></div>
-      <div><h4>Shop</h4><ul><li>Electronics</li><li>Fashion</li><li>Solar &amp; Power</li><li>Home &amp; Kitchen</li></ul></div>
-      <div><h4>We accept</h4><div class="pay"><span>MTN MoMo</span><span>Airtel Money</span><span>Zamtel Kwacha</span><span>Visa</span><span>Mastercard</span></div></div>
+      <div>
+        <h4>VOSIVOSI</h4>
+        <ul><li>About us</li><li>Careers</li><li>Sell with us</li></ul>
+      </div>
+      <div>
+        <h4>Help</h4>
+        <ul><li>Track my order</li><li>Delivery information</li><li>Returns</li><li>Contact support</li></ul>
+      </div>
+      <div>
+        <h4>Shop</h4>
+        <ul><li>Electronics</li><li>Fashion</li><li>Solar &amp; Power</li><li>Home &amp; Kitchen</li></ul>
+      </div>
+      <div>
+        <h4>Payment options</h4>
+        <div class="pay">
+          <span>MTN MoMo</span>
+          <span>Airtel Money</span>
+          <span>Zamtel Kwacha</span>
+          <span>Visa</span>
+          <span>Mastercard</span>
+        </div>
+      </div>
     </div>
     <div class="copy">© 2026 VOSIVOSI Zambia. All rights reserved.</div>
   </div>
@@ -402,20 +374,28 @@ h2.sec,#tiles{scroll-margin-top:100px}
 
 <div class="overlay" id="ov"></div>
 <aside class="drawer" id="drawer">
-  <div class="dh"><span>Your Cart</span><button id="closecart">×</button></div>
+  <div class="dh"><span>Your Cart</span><button id="closecart" aria-label="Close cart">×</button></div>
   <div class="items" id="items"></div>
-  <div class="df"><div class="tot"><span>Total</span><span id="total">K0</span></div><button class="pay-btn" id="checkout">Pay with Mobile Money</button></div>
+  <div class="df">
+    <div class="tot"><span>Total</span><span id="total">K0</span></div>
+    <button class="pay-btn" id="checkout">Continue to payment</button>
+  </div>
 </aside>
-<div class="toast" id="toast"></div>
+<div class="toast" id="toast" role="status"></div>
 
 <script>
-// ---- EDIT HERE ----
-// To add your own pictures, put the image file path or URL in "img" (e.g. img:"images/powerbank.jpg").
-const categories=[
-  {n:"Electronics",i:"💻"},{n:"Phones",i:"📱"},{n:"Fashion",i:"👟"},{n:"Home & Kitchen",i:"🏠"},
-  {n:"Solar & Power",i:"☀️"},{n:"Groceries",i:"🛒"},{n:"Beauty",i:"💄"},{n:"Sports",i:"⚽"}
+const categories = [
+  {n:"Electronics",i:"💻"},
+  {n:"Phones",i:"📱"},
+  {n:"Fashion",i:"👟"},
+  {n:"Home & Kitchen",i:"🏠"},
+  {n:"Solar & Power",i:"☀️"},
+  {n:"Groceries",i:"🛒"},
+  {n:"Beauty",i:"💄"},
+  {n:"Sports",i:"⚽"}
 ];
-const products=[
+
+const products = [
   {id:1,t:"VOSIVOSI Premium Laptop Power Bank 20000mAh",v:"VOSIVOSI Official",p:450,old:600,c:"Solar & Power",r:4.6,n:128,img:""},
   {id:2,t:"Smart LED Solar Home Lighting Kit (3 bulbs)",v:"Zed Eco Power",p:290,old:380,c:"Solar & Power",r:4.4,n:76,img:""},
   {id:3,t:"Breathable Tech Running Sneakers",v:"Lusaka Sole Co.",p:380,c:"Fashion",r:4.3,n:54,img:""},
@@ -429,122 +409,330 @@ const products=[
   {id:11,t:"Official Size Football",v:"Sports Arena",p:180,c:"Sports",r:4.2,n:47,img:""},
   {id:12,t:"43in Smart LED TV",v:"Electro City",p:5400,old:6200,c:"Electronics",r:4.5,n:85,img:""}
 ];
-// -------------------
 
-let cat="All",query="",cart={};
-const $=id=>document.getElementById(id);
-const K=n=>"K"+n.toLocaleString("en-US");
-const mk=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+let cat = "All";
+let query = "";
+let cart = {};
 
-function buildNav(){
-  const nav=$("nav"),tiles=$("tiles"),sel=$("scat");
-  [{n:"All"},...categories].forEach(c=>{
-    const a=mk("a",c.n===cat?"on":"",c.n==="All"?"All Products":c.n);a.href="#";a.dataset.c=c.n;
-    a.onclick=e=>{e.preventDefault();setCat(c.n)};nav.appendChild(a);
-    if(c.n!=="All"){sel.appendChild(new Option(c.n,c.n));
-      const t=mk("div","tile");const ic=mk("div","ic",c.i);t.append(ic,mk("div","",c.n));t.onclick=()=>setCat(c.n);tiles.appendChild(t)}
+const $ = id => document.getElementById(id);
+const K = n => "K" + n.toLocaleString("en-US");
+
+const mk = (tag,cls,text) => {
+  const el = document.createElement(tag);
+  if(cls) el.className = cls;
+  if(text != null) el.textContent = text;
+  return el;
+};
+
+function buildNav() {
+  const nav = $("nav");
+  const tiles = $("tiles");
+  const sel = $("scat");
+
+  [{n:"All"},...categories].forEach(c => {
+    const a = mk("a",c.n === cat ? "on" : "",c.n === "All" ? "All Products" : c.n);
+    a.href = "#";
+    a.dataset.c = c.n;
+    a.onclick = e => {
+      e.preventDefault();
+      setCat(c.n);
+    };
+    nav.appendChild(a);
+
+    if(c.n !== "All") {
+      sel.appendChild(new Option(c.n,c.n));
+      const tile = mk("div","tile");
+      const icon = mk("div","ic",c.i);
+      tile.append(icon,mk("div","",c.n));
+      tile.onclick = () => setCat(c.n);
+      tiles.appendChild(tile);
+    }
   });
 }
-function setCat(c){cat=c;$("scat").value=c;
-  document.querySelectorAll("nav.cats a").forEach(a=>a.classList.toggle("on",a.dataset.c===c));
-  $("gtitle").textContent=c==="All"?"Today's deals":c;render();$("deals").scrollIntoView({behavior:"smooth"})}
-function render(){
-  const g=$("grid");g.innerHTML="";
-  const list=products.filter(p=>(cat==="All"||p.c===cat)&&(p.t+p.v+p.c).toLowerCase().includes(query));
-  if(!list.length){g.appendChild(mk("div","empty","No products found."));return}
-  list.forEach(p=>{
-    const card=mk("div","card");
-    if(p.old)card.appendChild(mk("div","badge","-"+Math.round((1-p.p/p.old)*100)+"%"));
-    const im=mk("div","img");
-    if(p.img){const i=document.createElement("img");i.src=p.img;i.alt=p.t;im.appendChild(i)}else im.textContent="Your image here";
-    const info=mk("div","info");
-    const st=mk("div","stars","★".repeat(Math.round(p.r))+"☆".repeat(5-Math.round(p.r)));st.appendChild(mk("i","","("+p.n+")"));
-    const pr=mk("div","price",K(p.p));if(p.old)pr.appendChild(mk("s","",K(p.old)));
-    const add=mk("button","add","Add to cart");add.onclick=()=>addCart(p.id);
-    info.append(mk("div","title",p.t),mk("div","vendor","by "+p.v),st,pr,mk("div","ship",p.p>=500?"Free delivery in Lusaka":"Delivery available"),add);
-    card.append(im,info);g.appendChild(card);
+
+function setCat(c) {
+  cat = c;
+  $("scat").value = c;
+  document.querySelectorAll("nav.cats a").forEach(a => {
+    a.classList.toggle("on",a.dataset.c === c);
+  });
+  $("gtitle").textContent = c === "All" ? "Today's deals" : c;
+  render();
+  $("deals").scrollIntoView({behavior:"smooth"});
+}
+
+function render() {
+  const grid = $("grid");
+  grid.innerHTML = "";
+
+  const list = products.filter(p =>
+    (cat === "All" || p.c === cat) &&
+    (p.t + p.v + p.c).toLowerCase().includes(query)
+  );
+
+  if(!list.length) {
+    grid.appendChild(mk("div","empty","No products found."));
+    return;
+  }
+
+  list.forEach(p => {
+    const card = mk("div","card");
+
+    if(p.old) {
+      card.appendChild(mk("div","badge","-" + Math.round((1-p.p/p.old)*100) + "%"));
+    }
+
+    const im = mk("div","img");
+
+    if(p.img) {
+      const image = document.createElement("img");
+      image.src = p.img;
+      image.alt = p.t;
+      im.appendChild(image);
+    } else {
+      im.textContent = "Product image coming soon";
+    }
+
+    const info = mk("div","info");
+    const stars = mk("div","stars","★".repeat(Math.round(p.r)) + "☆".repeat(5-Math.round(p.r)));
+    stars.appendChild(mk("i","","(" + p.n + ")"));
+
+    const price = mk("div","price",K(p.p));
+    if(p.old) price.appendChild(mk("s","",K(p.old)));
+
+    const add = mk("button","add","Add to cart");
+    add.onclick = () => addCart(p.id);
+
+    info.append(
+      mk("div","title",p.t),
+      mk("div","vendor","by " + p.v),
+      stars,
+      price,
+      mk("div","ship",p.p >= 500 ? "Free delivery in Lusaka" : "Delivery available"),
+      add
+    );
+
+    card.append(im,info);
+    grid.appendChild(card);
   });
 }
-function addCart(id){cart[id]=(cart[id]||0)+1;drawCart();toast("Added to cart")}
-function drawCart(){
-  const box=$("items");box.innerHTML="";let tot=0,cnt=0;
-  Object.keys(cart).forEach(id=>{
-    const p=products.find(x=>x.id==id),q=cart[id];tot+=p.p*q;cnt+=q;
-    const row=mk("div","ci");const t=mk("div","t");t.appendChild(mk("div","",p.t));
-    const qty=mk("div","qty");const m=mk("button","","−"),pl=mk("button","","+");
-    m.onclick=()=>{cart[id]--;if(!cart[id])delete cart[id];drawCart()};pl.onclick=()=>{cart[id]++;drawCart()};
-    qty.append(m,mk("span","",q),pl);t.appendChild(qty);row.append(t,mk("b","",K(p.p*q)));box.appendChild(row);
-  });
-  if(!cnt)box.appendChild(mk("div","empty","Your cart is empty."));
-  $("count").textContent=cnt;$("total").textContent=K(tot);
+
+function addCart(id) {
+  cart[id] = (cart[id] || 0) + 1;
+  drawCart();
+  toast("Added to cart");
 }
-function toggle(o){$("drawer").classList.toggle("open",o);$("ov").style.display=o?"block":"none"}
-function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),1500)}
 
-$("cartbtn").onclick=()=>toggle(true);$("closecart").onclick=()=>toggle(false);$("ov").onclick=()=>toggle(false);
-$("checkout").onclick=()=>toast("Mobile Money checkout coming soon");
-$("reset").onclick=e=>{e.preventDefault();query="";$("q").value="";setCat("All")};
-function doSearch(){query=$("q").value.trim().toLowerCase();cat=$("scat").value;
-  document.querySelectorAll("nav.cats a").forEach(a=>a.classList.toggle("on",a.dataset.c===cat));render()}
-$("sbtn").onclick=doSearch;$("q").addEventListener("keydown",e=>{if(e.key==="Enter")doSearch()});
-buildNav();render();drawCart();
+function drawCart() {
+  const box = $("items");
+  box.innerHTML = "";
+  let total = 0;
+  let count = 0;
 
-// Swipeable hero carousel: arrows, pagination dots, touch gestures and gentle autoplay.
-(function(){
-  const root = document.getElementById('heroCarousel');
-  if (!root) return;
-  const slides = Array.from(root.querySelectorAll('.hero-slide'));
-  const dots = Array.from(root.querySelectorAll('.hero-dot'));
-  const previous = root.querySelector('.hero-prev');
-  const next = root.querySelector('.hero-next');
-  let active = 0, startX = 0, startY = 0, pointerDown = false, timer = null;
-  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  Object.keys(cart).forEach(id => {
+    const product = products.find(p => p.id == id);
+    const quantity = cart[id];
+    total += product.p * quantity;
+    count += quantity;
+
+    const row = mk("div","ci");
+    const text = mk("div","t");
+    text.appendChild(mk("div","",product.t));
+
+    const qty = mk("div","qty");
+    const minus = mk("button","","−");
+    const plus = mk("button","","+");
+
+    minus.onclick = () => {
+      cart[id]--;
+      if(!cart[id]) delete cart[id];
+      drawCart();
+    };
+
+    plus.onclick = () => {
+      cart[id]++;
+      drawCart();
+    };
+
+    qty.append(minus,mk("span","",quantity),plus);
+    text.appendChild(qty);
+    row.append(text,mk("b","",K(product.p * quantity)));
+    box.appendChild(row);
+  });
+
+  if(!count) box.appendChild(mk("div","empty","Your cart is empty."));
+
+  $("count").textContent = count;
+  $("total").textContent = K(total);
+}
+
+function toggleCart(open) {
+  $("drawer").classList.toggle("open",open);
+  $("ov").style.display = open ? "block" : "none";
+}
+
+function toast(message) {
+  const el = $("toast");
+  el.textContent = message;
+  el.classList.add("show");
+  setTimeout(() => el.classList.remove("show"),1800);
+}
+
+$("cartbtn").onclick = () => toggleCart(true);
+$("closecart").onclick = () => toggleCart(false);
+$("ov").onclick = () => toggleCart(false);
+
+$("checkout").onclick = () => toast("Payment checkout coming soon");
+
+$("reset").onclick = e => {
+  e.preventDefault();
+  query = "";
+  $("q").value = "";
+  setCat("All");
+};
+
+function doSearch() {
+  query = $("q").value.trim().toLowerCase();
+  cat = $("scat").value;
+  document.querySelectorAll("nav.cats a").forEach(a => {
+    a.classList.toggle("on",a.dataset.c === cat);
+  });
+  render();
+}
+
+$("sbtn").onclick = doSearch;
+$("q").addEventListener("keydown",e => {
+  if(e.key === "Enter") doSearch();
+});
+
+document.querySelectorAll("[data-scroll]").forEach(button => {
+  button.addEventListener("click",() => {
+    const target = $(button.dataset.scroll);
+    if(target) target.scrollIntoView({behavior:"smooth",block:"center"});
+  });
+});
+
+buildNav();
+render();
+drawCart();
+
+/* Hero carousel: automatic, arrows, dots and touch swipe */
+(function() {
+  const root = $("heroCarousel");
+  if(!root) return;
+
+  const slides = Array.from(root.querySelectorAll(".hero-slide"));
+  const dots = Array.from(root.querySelectorAll(".hero-dot"));
+  const previous = root.querySelector(".hero-prev");
+  const next = root.querySelector(".hero-next");
+
+  let active = 0;
+  let timer = null;
+  let startX = 0;
+  let startY = 0;
+  let pointerDown = false;
+
+  const reduced = window.matchMedia &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   function show(index) {
     active = (index + slides.length) % slides.length;
-    slides.forEach((slide, i) => {
+
+    slides.forEach((slide,i) => {
       const selected = i === active;
-      slide.classList.toggle('is-active', selected);
-      slide.setAttribute('aria-hidden', selected ? 'false' : 'true');
+      slide.classList.toggle("is-active",selected);
+      slide.setAttribute("aria-hidden",selected ? "false" : "true");
     });
-    dots.forEach((dot, i) => {
+
+    dots.forEach((dot,i) => {
       const selected = i === active;
-      dot.classList.toggle('is-active', selected);
-      dot.setAttribute('aria-pressed', selected ? 'true' : 'false');
+      dot.classList.toggle("is-active",selected);
+      dot.setAttribute("aria-pressed",selected ? "true" : "false");
     });
   }
-  function stop(){ if (timer) { clearInterval(timer); timer = null; } }
-  function start(){
+
+  function stop() {
+    if(timer) {
+      clearInterval(timer);
+      timer = null;
+    }
+  }
+
+  function start() {
     stop();
-    if (!reduceMotion && !document.hidden) timer = setInterval(() => show(active + 1), 6000);
+    if(!reduced && !document.hidden) {
+      timer = setInterval(() => show(active + 1),6000);
+    }
   }
-  previous.addEventListener('click', () => { show(active - 1); start(); });
-  next.addEventListener('click', () => { show(active + 1); start(); });
-  dots.forEach((dot, i) => dot.addEventListener('click', () => { show(i); start(); }));
-  root.addEventListener('mouseenter', stop);
-  root.addEventListener('mouseleave', start);
-  root.addEventListener('focusin', stop);
-  root.addEventListener('focusout', start);
-  root.addEventListener('keydown', e => {
-    if (e.key === 'ArrowLeft') { show(active - 1); start(); }
-    if (e.key === 'ArrowRight') { show(active + 1); start(); }
-  });
-  root.addEventListener('pointerdown', e => {
-    if (e.pointerType === 'mouse' && e.button !== 0) return;
-    pointerDown = true; startX = e.clientX; startY = e.clientY; stop();
-  });
-  root.addEventListener('pointerup', e => {
-    if (!pointerDown) return;
-    pointerDown = false;
-    const dx = e.clientX - startX, dy = e.clientY - startY;
-    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.2) show(active + (dx < 0 ? 1 : -1));
+
+  previous.addEventListener("click",() => {
+    show(active - 1);
     start();
   });
-  root.addEventListener('pointercancel', () => { pointerDown = false; start(); });
-  document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); else start(); });
-  show(0); start();
-})();
 
+  next.addEventListener("click",() => {
+    show(active + 1);
+    start();
+  });
+
+  dots.forEach((dot,i) => {
+    dot.addEventListener("click",() => {
+      show(i);
+      start();
+    });
+  });
+
+  root.addEventListener("mouseenter",stop);
+  root.addEventListener("mouseleave",start);
+  root.addEventListener("focusin",stop);
+  root.addEventListener("focusout",start);
+
+  root.addEventListener("keydown",e => {
+    if(e.key === "ArrowLeft") {
+      show(active - 1);
+      start();
+    }
+    if(e.key === "ArrowRight") {
+      show(active + 1);
+      start();
+    }
+  });
+
+  root.addEventListener("pointerdown",e => {
+    if(e.pointerType === "mouse" && e.button !== 0) return;
+    pointerDown = true;
+    startX = e.clientX;
+    startY = e.clientY;
+    stop();
+  });
+
+  root.addEventListener("pointerup",e => {
+    if(!pointerDown) return;
+    pointerDown = false;
+
+    const dx = e.clientX - startX;
+    const dy = e.clientY - startY;
+
+    if(Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+      show(active + (dx < 0 ? 1 : -1));
+    }
+    start();
+  });
+
+  root.addEventListener("pointercancel",() => {
+    pointerDown = false;
+    start();
+  });
+
+  document.addEventListener("visibilitychange",() => {
+    if(document.hidden) stop();
+    else start();
+  });
+
+  show(0);
+  start();
+})();
 </script>
+
 </body>
 </html>
