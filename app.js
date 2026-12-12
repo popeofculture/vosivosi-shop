@@ -522,7 +522,7 @@
   async function loadLiveProducts() {
     try {
       const endpoint = VOSI_CONFIG.supabaseUrl.replace(/\/$/, "") +
-        "/rest/v1/products?select=id,name,description,price,image_urls,stock_quantity,status,owner_type,categories!products_category_id_fkey(name)&status=eq.active&stock_quantity=gt.0&order=created_at.desc";
+        "/rest/v1/products?select=id,seller_id,name,description,price,image_urls,stock_quantity,status,owner_type,categories!products_category_id_fkey(name)&status=eq.active&stock_quantity=gt.0&order=created_at.desc";
       const response = await fetch(endpoint, {
         headers: {
           apikey: VOSI_CONFIG.supabasePublishableKey
