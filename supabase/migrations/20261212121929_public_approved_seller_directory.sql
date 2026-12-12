@@ -12,4 +12,3 @@ as $function$
 $function$;
 
 revoke all on function public.vosivosi_public_seller_directory() from public, anon, authenticated;
-grant execute on function public.vosivosi_public_seller_directory() to anon;
