@@ -165,32 +165,70 @@
   <section id="authPanel">
     <p class="dialog-kicker">YOUR VOSIVOSI ACCOUNT</p>
     <h2 id="accountTitle">Sign in</h2>
-    <p class="dialog-intro">Sign in to manage your seller application and account.</p>
+    <p class="dialog-intro">One account for shopping and, whenever you're ready, selling on VOSIVOSI.</p>
     <form id="authForm">
       <label for="authEmail">Email address</label>
-      <input id="authEmail" type="email" autocomplete="email" required>
+      <input id="authEmail" type="email" autocomplete="email" maxlength="254" required>
       <label for="authPassword">Password</label>
       <input id="authPassword" type="password" autocomplete="current-password" minlength="8" required>
       <button class="cta dialog-submit" id="authSubmit" type="submit">Sign in</button>
     </form>
     <button class="text-action" id="authModeToggle" type="button">New to VOSIVOSI? Create an account</button>
-    <button class="text-action" id="signOutBtn" type="button">Sign out</button>
-    <p class="form-message" id="authMessage" role="status"></p>
+    <p class="form-message" id="authMessage" role="status" aria-live="polite"></p>
   </section>
-  <section id="sellerStatusPanel" hidden>
-    <p class="dialog-kicker">YOUR VOSIVOSI SELLER ACCOUNT</p>
-    <h2 id="sellerStatusTitle">Seller application</h2>
-    <p class="dialog-intro" id="sellerStatusIntro">Your application status.</p>
-    <div class="seller-status-card">
-      <p><strong>Shop name:</strong> <span id="sellerStatusName"></span></p>
-      <p><strong>Location:</strong> <span id="sellerStatusCity"></span></p>
-      <p><strong>Status:</strong> <span id="sellerStatusValue"></span></p>
-      <p id="sellerStatusDetail" class="form-message" role="status"></p>
-    <a id="sellerDashboardLink" class="cta dialog-submit" href="seller.html" hidden>Open Seller Centre →</a>
+  <section id="buyerAccountPanel" hidden>
+    <p class="dialog-kicker">YOUR VOSIVOSI ACCOUNT</p>
+    <h2 id="buyerWelcome">Your account</h2>
+    <p class="dialog-intro" id="buyerEmail"></p>
+    <div class="account-tabs" role="tablist" aria-label="Account sections">
+      <button type="button" class="account-tab is-active" data-account-tab="profile" aria-selected="true">Profile</button>
+      <button type="button" class="account-tab" data-account-tab="addresses" aria-selected="false">Delivery addresses</button>
+      <button type="button" class="account-tab" data-account-tab="orders" aria-selected="false">Orders</button>
     </div>
-    <button class="text-action" id="sellerStatusRefresh" type="button">Refresh status</button>
-    <button class="text-action" id="sellerStatusSignOut" type="button">Sign out</button>
+    <section class="account-view" id="buyerProfileView">
+      <h3>Personal details</h3>
+      <form id="buyerProfileForm">
+        <label for="buyerFullName">Full name</label>
+        <input id="buyerFullName" maxlength="120" autocomplete="name" required>
+        <label for="buyerPhone">Phone number</label>
+        <input id="buyerPhone" type="tel" maxlength="30" autocomplete="tel">
+        <button class="cta dialog-submit" id="buyerProfileSave" type="submit">Save details</button>
+      </form>
+      <p class="form-message" id="buyerProfileMessage" role="status" aria-live="polite"></p>
+      <div class="seller-status-card account-seller-card" id="buyerSellerStatus" hidden>
+        <strong>Seller account</strong><p id="buyerSellerSummary"></p>
+        <a id="sellerDashboardLink" class="cta dialog-submit" href="seller.html" hidden>Open Seller Centre →</a>
+      </div>
+      <button class="text-action" id="buyerApplySeller" type="button">Become a VOSIVOSI seller</button>
+      <button class="text-action" id="signOutBtn" type="button">Sign out</button>
+    </section>
+    <section class="account-view" id="buyerAddressesView" hidden>
+      <div class="account-section-heading"><div><h3>Delivery addresses</h3><p>Save addresses for a faster checkout.</p></div>
+        <button class="account-small-button" id="addBuyerAddress" type="button">+ Add address</button></div>
+      <div id="buyerAddressList" class="buyer-address-list"></div>
+      <form id="buyerAddressForm" class="buyer-address-form" hidden>
+        <h4 id="buyerAddressFormTitle">Add delivery address</h4><input id="buyerAddressId" type="hidden">
+        <label for="buyerAddressLabel">Address label</label><input id="buyerAddressLabel" maxlength="40" placeholder="Home, Work..." required>
+        <label for="buyerRecipient">Recipient name</label><input id="buyerRecipient" maxlength="120" autocomplete="name" required>
+        <label for="buyerAddressPhone">Phone number</label><input id="buyerAddressPhone" type="tel" maxlength="30" autocomplete="tel" required>
+        <label for="buyerAddressLine1">Street address / area</label><input id="buyerAddressLine1" maxlength="180" autocomplete="address-line1" required>
+        <label for="buyerAddressLine2">Apartment, landmark or extra detail (optional)</label><input id="buyerAddressLine2" maxlength="180" autocomplete="address-line2">
+        <label for="buyerAddressCity">City or town</label><input id="buyerAddressCity" maxlength="80" autocomplete="address-level2" required>
+        <label for="buyerAddressProvince">Province (optional)</label><input id="buyerAddressProvince" maxlength="80" autocomplete="address-level1">
+        <label for="buyerAddressPostal">Postal code (optional)</label><input id="buyerAddressPostal" maxlength="20" autocomplete="postal-code">
+        <label for="buyerAddressInstructions">Delivery instructions (optional)</label><textarea id="buyerAddressInstructions" rows="2" maxlength="500"></textarea>
+        <label class="account-check"><input id="buyerAddressDefault" type="checkbox"> Make this my default address</label>
+        <div class="account-form-actions"><button class="cta" id="buyerAddressSave" type="submit">Save address</button>
+          <button class="account-cancel-button" id="buyerAddressCancel" type="button">Cancel</button></div>
+        <p class="form-message" id="buyerAddressMessage" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+    <section class="account-view" id="buyerOrdersView" hidden>
+      <h3>Your orders</h3><div class="account-empty-state"><strong>Order history is being connected.</strong>
+      <p>Your purchases and tracking will appear here once secure customer checkout and order linking are complete. No sample orders are shown.</p></div>
+    </section>
   </section>
+  <section id="sellerStatusPanel" hidden></section>
 </dialog>
 
 <dialog class="account-dialog" id="sellerDialog" aria-labelledby="sellerTitle">
