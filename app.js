@@ -299,7 +299,9 @@
   /* Shopping cart */
 
   function addCart(id) {
-    const product = products.find(p => String(p.id) === String(id));\n    if (!product) return;\n    cart[id] = Math.min((cart[id] || 0) + 1, product.s || 99);
+    const product = products.find(p => String(p.id) === String(id));
+    if (!product) return;
+    cart[id] = Math.min((cart[id] || 0) + 1, product.s || 99);
     saveCart();
     drawCart();
     toast("Added to cart");
@@ -463,6 +465,39 @@
 
     toast("Checkout is not connected yet. Your cart is saved.");
   });
+
+
+  async function loadLiveProducts() {
+    try {
+      const endpoint = VOSI_CONFIG.supabaseUrl.replace(/\/$/, "") +
+        "/rest/v1/products?select=id,name,description,price,image_urls,stock_quantity,status,sellers!products_seller_id_fkey(business_name),categories!products_category_id_fkey(name)&status=eq.active&stock_quantity=gt.0&order=created_at.desc";
+      const response = await fetch(endpoint, {
+        headers: {
+          apikey: VOSI_CONFIG.supabasePublishableKey,
+          Authorization: "Bearer " + VOSI_CONFIG.supabasePublishableKey
+        }
+      });
+      if (!response.ok) throw new Error("Catalogue request failed (" + response.status + ")");
+      const rows = await response.json();
+      const live = rows.map(row => ({
+        id: row.id,
+        t: row.name,
+        d: row.description || "",
+        v: row.sellers?.business_name || "VOSIVOSI seller",
+        p: Number(row.price),
+        c: row.categories?.name || "Other",
+        img: row.image_urls?.[0] || "",
+        s: Number(row.stock_quantity),
+        demo: false
+      }));
+      products.splice(0, products.length, ...live);
+      render();
+      drawCart();
+    } catch (error) {
+      console.error("Live catalogue could not be loaded:", error);
+      $("grid").replaceChildren(make("div","empty","Live products are temporarily unavailable. Please try again shortly."));
+    }
+  }
 
   /* Start the storefront */
 
