@@ -532,14 +532,11 @@
       const rows = await response.json();
       const sellerDirectoryResponse = await fetch(
         VOSI_CONFIG.supabaseUrl.replace(/\/$/, "") +
-          "/rest/v1/rpc/vosivosi_public_seller_directory",
+          "/rest/v1/vosivosi_public_seller_directory?select=seller_id,shop_name,shop_slug",
         {
-          method: "POST",
           headers: {
-            apikey: VOSI_CONFIG.supabasePublishableKey,
-            "Content-Type": "application/json"
-          },
-          body: "{}"
+            apikey: VOSI_CONFIG.supabasePublishableKey
+          }
         }
       );
       let sellerDirectory = [];
