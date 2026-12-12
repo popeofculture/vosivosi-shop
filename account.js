@@ -140,13 +140,41 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
       });
       const total = document.createElement("strong");
       total.className = "buyer-order-total";
-      total.textContent = "Items subtotal: " + money(order.amount);
+      total.textContent = "Products subtotal: " + money(order.amount);
       const delivery = document.createElement("p");
       delivery.className = "buyer-order-delivery";
-      delivery.textContent = order.delivery_quote_status === "accepted"
-        ? "Delivery fee: " + money(order.delivery_fee)
-        : "Delivery fee and arrangements are still to be confirmed. No payment has been collected.";
+      if (order.delivery_quote_status === "accepted") {
+        delivery.textContent = "Delivery fee: " + money(order.delivery_fee) +
+          " · Order total: " + money(Number(order.amount) + Number(order.delivery_fee)) +
+          ". Payment setup is pending; you have not been charged.";
+      } else if (order.delivery_quote_status === "quoted") {
+        delivery.textContent = "Delivery quote: " + money(order.delivery_fee) +
+          ". Review and accept this quote to proceed when payment becomes available.";
+      } else {
+        delivery.textContent = "Delivery fee and arrangements are still to be confirmed. No payment has been collected.";
+      }
       card.append(heading, status, lines, total, delivery);
+      if (order.delivery_quote_status === "quoted" && order.payment_status === "unpaid") {
+        const accept = document.createElement("button");
+        accept.type = "button";
+        accept.className = "account-small-button";
+        accept.textContent = "Accept delivery quote";
+        accept.addEventListener("click", async () => {
+          accept.disabled = true;
+          const { error: quoteError } = await supabase.rpc("vosivosi_buyer_accept_delivery_quote", {
+            p_order_id: order.id
+          });
+          if (quoteError) {
+            console.error("Delivery quote acceptance failed:", quoteError);
+            accept.disabled = false;
+            message($("buyerOrdersMessage"), "We couldn't accept the delivery quote. Please refresh and try again.", true);
+            return;
+          }
+          message($("buyerOrdersMessage"), "Delivery quote accepted. Payment is not yet available and no money has been collected.");
+          await loadBuyerOrders();
+        });
+        card.append(accept);
+      }
       list.append(card);
     });
   }
