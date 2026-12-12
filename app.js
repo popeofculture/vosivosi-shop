@@ -31,11 +31,11 @@
       const clean = {};
 
       Object.entries(saved).forEach(([id, quantity]) => {
-        const product = products.find(p => p.id === Number(id));
+        const product = products.find(p => String(p.id) === String(id));
         const qty = Number(quantity);
 
         if (product && Number.isInteger(qty) && qty > 0) {
-          clean[id] = Math.min(qty, 99);
+          clean[id] = Math.min(qty, product.s || 99);
         }
       });
 
@@ -219,7 +219,7 @@
     });
 
     if (!list.length) {
-      grid.appendChild(make("div", "empty", "No products found."));
+      grid.appendChild(make("div", "empty", "No live products are listed here yet. Please check back soon."));
       return;
     }
 
@@ -299,7 +299,7 @@
   /* Shopping cart */
 
   function addCart(id) {
-    cart[id] = Math.min((cart[id] || 0) + 1, 99);
+    const product = products.find(p => String(p.id) === String(id));\n    if (!product) return;\n    cart[id] = Math.min((cart[id] || 0) + 1, product.s || 99);
     saveCart();
     drawCart();
     toast("Added to cart");
@@ -324,7 +324,7 @@
     let count = 0;
 
     Object.entries(cart).forEach(([id, quantity]) => {
-      const product = products.find(p => p.id === Number(id));
+      const product = products.find(p => String(p.id) === String(id));
       if (!product) return;
 
       total += product.p * quantity;
@@ -469,7 +469,7 @@
   buildNav();
   render();
   drawCart();
-  initVosiMarquee();
+  initVosiMarquee();\n  loadLiveProducts();
 
   /* Hero carousel: automatic, arrows, dots and touch swipe */
 
