@@ -989,3 +989,21 @@ footer li {
   .account-dialog { padding:20px; }
   .admin-actions { flex-direction:column; }
 }
+
+
+/* Keep account access available on narrow mobile headers */
+@media(max-width:560px) {
+  .hlinks .acct {
+    display:block;
+    max-width:72px;
+    padding:0;
+    border:0;
+    background:transparent;
+    color:var(--green);
+    font-size:10px;
+    line-height:1.2;
+    text-align:left;
+    overflow-wrap:anywhere;
+  }
+  .hlinks .acct b { display:none; }
+}
