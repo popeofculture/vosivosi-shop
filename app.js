@@ -173,13 +173,9 @@
     const vendor = make("p", "vendor", "Seller: " + product.v);
     const price = make("h3", "price", K(product.p));
     const category = make("p", "vendor", "Category: " + product.c);
-    const note = make(
-      "p",
-      "vendor",
-      "Demonstration listing — availability and seller details must be confirmed."
-    );
-    note.style.margin = "14px 0";
-    note.style.lineHeight = "1.5";
+    const description = make("p", "vendor", product.d || "Product details will be provided by the seller.");
+    description.style.margin = "14px 0";
+    description.style.lineHeight = "1.5";
 
     const add = make("button", "add", "Add to cart");
     add.type = "button";
