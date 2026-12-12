@@ -1,7 +1,7 @@
 drop function if exists public.vosivosi_public_seller_directory();
 
 create or replace view public.vosivosi_public_seller_directory
-with (security_invoker = false)
+with (security_invoker = true)
 as
 select
   s.id as seller_id,
@@ -12,4 +12,3 @@ where s.status = 'approved'
   and nullif(btrim(s.business_name), '') is not null;
 
 revoke all on public.vosivosi_public_seller_directory from public, anon, authenticated;
-grant select on public.vosivosi_public_seller_directory to anon;
