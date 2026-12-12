@@ -29,23 +29,17 @@
     try {
       const saved = JSON.parse(localStorage.getItem(CART_KEY) || "{}");
       const clean = {};
-
       Object.entries(saved).forEach(([id, quantity]) => {
-        const product = products.find(p => String(p.id) === String(id));
         const qty = Number(quantity);
-
-        if (product && Number.isInteger(qty) && qty > 0) {
-          clean[id] = Math.min(qty, product.s || 99);
-        }
+        if (Number.isInteger(qty) && qty > 0) clean[id] = Math.min(qty, 99);
       });
-
       return clean;
     } catch {
       return {};
     }
   }
 
-  function saveCart() {
+    function saveCart() {
     try {
       localStorage.setItem(CART_KEY, JSON.stringify(cart));
     } catch {
@@ -308,15 +302,15 @@
   }
 
   function changeQuantity(id, change) {
-    cart[id] = (cart[id] || 0) + change;
-
+    const product = products.find(p => String(p.id) === String(id));
+    if (!product) return;
+    cart[id] = Math.min((cart[id] || 0) + change, product.s || 99);
     if (cart[id] <= 0) delete cart[id];
-
     saveCart();
     drawCart();
   }
 
-  function drawCart() {
+    function drawCart() {
     const box = $("items");
     if (!box) return;
 
@@ -491,6 +485,12 @@
         demo: false
       }));
       products.splice(0, products.length, ...live);
+      Object.keys(cart).forEach(id => {
+        const item = products.find(p => String(p.id) === String(id));
+        if (!item) delete cart[id];
+        else cart[id] = Math.min(cart[id], item.s || 99);
+      });
+      saveCart();
       render();
       drawCart();
     } catch (error) {
@@ -504,7 +504,8 @@
   buildNav();
   render();
   drawCart();
-  initVosiMarquee();\n  loadLiveProducts();
+  initVosiMarquee();
+  loadLiveProducts();
 
   /* Hero carousel: automatic, arrows, dots and touch swipe */
 
