@@ -12,7 +12,6 @@
     VOSI_CONFIG.currency + Number(amount || 0).toLocaleString("en-US");
 
   const CART_KEY = "vosivosi_cart_v1";
-  const FREE_DELIVERY_THRESHOLD = VOSI_CONFIG.freeDeliveryThreshold;
 
   let cat = "All";
   let query = "";
@@ -325,10 +324,6 @@
         price.appendChild(make("s", "", K(product.old)));
       }
 
-      const deliveryMessage =
-        "Free delivery in Lusaka on orders over " +
-        K(FREE_DELIVERY_THRESHOLD);
-
       const add = make("button", "add", "Add to cart");
       add.type = "button";
       add.addEventListener("click", () => addCart(product.id));
@@ -340,7 +335,7 @@
           ? "Demonstration listing"
           : ""),
         price,
-        make("div", "ship", deliveryMessage),
+        make("div", "ship", "Delivery details confirmed before checkout."),
         add
       );
 
@@ -429,17 +424,7 @@
     $("count").textContent = count;
     $("total").textContent = K(total);
 
-    const delivery = make(
-      "p",
-      "vendor",
-      total > FREE_DELIVERY_THRESHOLD
-        ? "Your order qualifies for free delivery in Lusaka."
-        : "Free Lusaka delivery applies to orders over " +
-          K(FREE_DELIVERY_THRESHOLD) + "."
-    );
-
-    delivery.style.marginTop = "8px";
-    box.appendChild(delivery);
+    box.appendChild(make("p", "vendor", "Delivery options will be confirmed before checkout."));
   }
 
   function toggleCart(open) {
@@ -454,8 +439,8 @@
     const oldWrap = document.querySelector(".topstrip .wrap");
 
     const messages = [
-      "Free delivery in Lusaka on orders over K500",
       "Discover products from Zambian sellers",
+      "Explore more across Zambia",
       "VOSIVOSI — Zambia's everything marketplace"
     ];
 
@@ -545,11 +530,32 @@
       });
       if (!response.ok) throw new Error("Catalogue request failed (" + response.status + ")");
       const rows = await response.json();
+      const sellerDirectoryResponse = await fetch(
+        VOSI_CONFIG.supabaseUrl.replace(/\/$/, "") +
+          "/rest/v1/rpc/vosivosi_public_seller_directory",
+        {
+          method: "POST",
+          headers: {
+            apikey: VOSI_CONFIG.supabasePublishableKey,
+            "Content-Type": "application/json"
+          },
+          body: "{}"
+        }
+      );
+      if (!sellerDirectoryResponse.ok) {
+        throw new Error("Public seller directory request failed (" + sellerDirectoryResponse.status + ")");
+      }
+      const sellerDirectory = await sellerDirectoryResponse.json();
+      const sellerNames = new Map(
+        sellerDirectory.map(seller => [seller.seller_id, seller.shop_name])
+      );
       const live = rows.map(row => ({
         id: row.id,
         t: row.name,
         d: row.description || "",
-        v: row.owner_type === "platform" ? "VOSIVOSI Official Store" : "VOSIVOSI seller",
+        v: row.owner_type === "platform"
+          ? "VOSIVOSI Official Store"
+          : sellerNames.get(row.seller_id) || "Verified VOSIVOSI seller",
         p: Number(row.price),
         c: row.categories?.name || "Other",
         img: row.image_urls?.[0] || "",
