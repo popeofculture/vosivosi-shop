@@ -2,430 +2,227 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#183D32">
-
-  <meta name="description" content="Discover everyday essentials, exciting finds and local sellers on VOSIVOSI Zambia.">
-
-  <title>VOSIVOSI | The Everything Marketplace</title>
-
-  <link rel="stylesheet" href="styles.css">
-  <script type="module" src="app.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#102B22">
+<meta name="description" content="Discover everyday essentials, exciting finds and Zambian sellers on the VOSIVOSI marketplace.">
+<title>VOSIVOSI | Zambia's Everything Marketplace</title>
+<link rel="stylesheet" href="styles.css">
 </head>
 
 <body>
 
-  <!-- Announcement -->
-  <div class="announcement">
-    <div class="container announcement-inner">
-      <span>Delivering across Zambia</span>
-      <span>Discover more. Shop smarter.</span>
+<div class="topstrip">
+  <div class="wrap">
+    <div class="marquee-track" id="marquee-track" aria-label="VOSIVOSI marketplace updates"></div>
+  </div>
+</div>
+
+<header>
+  <div class="wrap hrow">
+    <a class="logo" href="#">VOSIVOSI<small>THE EVERYTHING STORE · ZAMBIA</small></a>
+    <div class="search">
+      <select id="scat"><option value="All">All</option></select>
+      <input id="q" placeholder="Search VOSIVOSI for anything...">
+      <button id="sbtn">Search</button>
+    </div>
+    <div class="hlinks">
+      <button class="acct" id="accountBtn" type="button">Hello, Sign in<b>Account &amp; Orders</b></button>
+      <button class="cartbtn" id="cartbtn">🛒 Cart <span id="count">0</span></button>
     </div>
   </div>
+</header>
 
-  <!-- Main Header -->
-  <header class="site-header">
-    <div class="container header-main">
+<nav class="cats"><div class="wrap" id="nav"></div></nav>
 
-      <a href="#" class="brand" aria-label="VOSIVOSI home">
-        <span class="brand-name">VOSIVOSI</span>
-        <span class="brand-tagline">THE EVERYTHING STORE</span>
-      </a>
+<main class="wrap">
 
-      <form class="search-form" id="searchForm" role="search">
+  <section class="hero">
+    <div class="banner" id="heroCarousel" aria-roledescription="carousel" aria-label="VOSIVOSI marketplace highlights">
+      <div class="hero-slides" aria-live="polite">
 
-        <label class="visually-hidden" for="searchCategory">
-          Search category
-        </label>
-
-        <select id="searchCategory" name="category">
-          <option value="All">All categories</option>
-        </select>
-
-        <label class="visually-hidden" for="searchInput">
-          Search products
-        </label>
-
-        <input
-          type="search"
-          id="searchInput"
-          placeholder="Search VOSIVOSI for anything..."
-          autocomplete="off"
-        >
-
-        <button type="submit" class="search-button">
-          Search
-        </button>
-
-      </form>
-
-      <div class="header-actions">
-
-        <a href="#account" class="account-link">
-          <span>Hello, welcome</span>
-          <strong>My Account</strong>
-        </a>
-
-        <button
-          type="button"
-          class="cart-button"
-          id="openCart"
-          aria-label="Open shopping cart"
-        >
-          Cart
-          <span id="cartCount">0</span>
-        </button>
-
-      </div>
-
-    </div>
-
-    <!-- Category Navigation -->
-    <nav class="category-navigation" aria-label="Main categories">
-      <div class="container" id="categoryNavigation">
-      </div>
-    </nav>
-
-  </header>
-
-  <main>
-
-    <!-- Hero Section -->
-    <section class="container hero-section">
-
-      <div
-        class="hero-carousel"
-        id="heroCarousel"
-        aria-label="Marketplace highlights"
-        aria-roledescription="carousel"
-      >
-
-        <div class="hero-slides">
-
-          <article class="hero-slide is-active">
-            <div class="hero-content">
-              <span class="hero-eyebrow">
-                SHOP SMART. LIVE BETTER.
-              </span>
-
-              <h1>
-                Zambia, your marketplace is here.
-              </h1>
-
-              <p>
-                From everyday essentials to exciting new finds,
-                discover more in one place.
-              </p>
-
-              <a href="#categories" class="primary-button">
-                Explore marketplace
-              </a>
-            </div>
-          </article>
-
-          <article class="hero-slide">
-            <div class="hero-content">
-              <span class="hero-eyebrow">
-                MORE CHOICE. MORE DISCOVERY.
-              </span>
-
-              <h1>
-                Find what makes life easier.
-              </h1>
-
-              <p>
-                Discover electronics, fashion, home essentials,
-                beauty and much more.
-              </p>
-
-              <a href="#products" class="primary-button">
-                Explore products
-              </a>
-            </div>
-          </article>
-
-          <article class="hero-slide">
-            <div class="hero-content">
-              <span class="hero-eyebrow">
-                LOCAL SELLERS. ONE MARKETPLACE.
-              </span>
-
-              <h1>
-                Shop local. Discover more.
-              </h1>
-
-              <p>
-                Discover businesses and sellers bringing
-                more choice to shoppers across Zambia.
-              </p>
-
-              <a href="#sellerSection" class="primary-button">
-                Discover sellers
-              </a>
-            </div>
-          </article>
-
-        </div>
-
-        <button
-          type="button"
-          class="carousel-arrow previous"
-          aria-label="Previous slide"
-        >
-          ‹
-        </button>
-
-        <button
-          type="button"
-          class="carousel-arrow next"
-          aria-label="Next slide"
-        >
-          ›
-        </button>
-
-        <div class="carousel-indicators" aria-label="Slide selection">
-          <button type="button" aria-label="Slide 1"></button>
-          <button type="button" aria-label="Slide 2"></button>
-          <button type="button" aria-label="Slide 3"></button>
-        </div>
-
-      </div>
-
-      <!-- Supporting Promotions -->
-      <aside class="hero-promotions">
-
-        <article class="promotion-card">
-          <h2>Sell on VOSIVOSI</h2>
-          <p>
-            Reach more customers and grow your business.
-          </p>
+        <article class="hero-slide hero-slide-market is-active" aria-hidden="false">
+          <div class="banner-copy">
+            <span class="hero-kicker">SHOP SMART · LIVE BETTER</span>
+            <h1>Zambia, your <em>marketplace is here.</em></h1>
+            <p>From everyday essentials to exciting new finds, discover more in one place.</p>
+            <button class="cta" data-scroll="tiles">Explore the marketplace →</button>
+          </div>
+          <span class="hero-image-credit">VOSIVOSI · ZAMBIA</span>
         </article>
 
-        <article class="promotion-card">
-          <h2>Discover more</h2>
-          <p>
-            Everyday essentials and exciting new finds.
-          </p>
+        <article class="hero-slide hero-slide-products" aria-hidden="true">
+          <div class="banner-copy">
+            <span class="hero-kicker">GOOD FINDS FOR EVERYDAY LIFE</span>
+            <h1>Find what makes life <em>easier.</em></h1>
+            <p>Explore phones, fashion, home upgrades, beauty and power essentials from one marketplace.</p>
+            <button class="cta" data-scroll="tiles">Shop popular categories →</button>
+          </div>
+          <span class="hero-image-credit">PRODUCTS FOR EVERYDAY LIFE</span>
         </article>
 
-      </aside>
-
-    </section>
-
-    <!-- Marketplace Benefits -->
-    <section class="container benefits-section">
-
-      <article class="benefit">
-        <strong>Mobile Money</strong>
-        <span>Convenient local payment options</span>
-      </article>
-
-      <article class="benefit">
-        <strong>More choice</strong>
-        <span>Discover products across categories</span>
-      </article>
-
-      <article class="benefit">
-        <strong>Local sellers</strong>
-        <span>Support businesses in Zambia</span>
-      </article>
-
-      <article class="benefit">
-        <strong>One marketplace</strong>
-        <span>More things to discover in one place</span>
-      </article>
-
-    </section>
-
-    <!-- Categories -->
-    <section class="container section" id="categories">
-
-      <div class="section-heading">
-        <h2>Shop by category</h2>
-      </div>
-
-      <div
-        class="category-grid"
-        id="categoryGrid"
-      >
-      </div>
-
-    </section>
-
-    <!-- Products -->
-    <section class="container section" id="products">
-
-      <div class="section-heading">
-
-        <h2 id="productHeading">
-          Discover products
-        </h2>
-
-        <button
-          type="button"
-          class="text-button"
-          id="viewAllProducts"
-        >
-          View all
-        </button>
+        <article class="hero-slide hero-slide-sellers" aria-hidden="true">
+          <div class="banner-copy">
+            <span class="hero-kicker">LOCAL SELLERS · MORE TO DISCOVER</span>
+            <h1>Shop local. <em>Discover more.</em></h1>
+            <p>Meet the people behind the products and discover sellers bringing more choice to shoppers across Zambia.</p>
+            <button class="cta" data-scroll="sellerPromo">Discover local sellers →</button>
+          </div>
+          <span class="hero-image-credit">ZAMBIAN MARKETPLACE</span>
+        </article>
 
       </div>
-
-      <div
-        class="product-grid"
-        id="productGrid"
-        aria-live="polite"
-      >
+      <button class="hero-arrow hero-prev" type="button" aria-label="Previous banner">‹</button>
+      <button class="hero-arrow hero-next" type="button" aria-label="Next banner">›</button>
+      <div class="hero-dots" role="group" aria-label="Choose banner">
+        <button class="hero-dot is-active" type="button" aria-label="Show banner 1" aria-pressed="true"></button>
+        <button class="hero-dot" type="button" aria-label="Show banner 2" aria-pressed="false"></button>
+        <button class="hero-dot" type="button" aria-label="Show banner 3" aria-pressed="false"></button>
       </div>
-
-      <p
-        class="empty-state"
-        id="emptyProducts"
-        hidden
-      >
-        No products found. Try another search.
-      </p>
-
-    </section>
-
-    <!-- Seller Promotion -->
-    <section
-      class="container seller-section"
-      id="sellerSection"
-    >
-
-      <div class="seller-content">
-
-        <span class="section-eyebrow">
-          GROW WITH VOSIVOSI
-        </span>
-
-        <h2>
-          Your business deserves a bigger marketplace.
-        </h2>
-
-        <p>
-          Connect with shoppers and introduce your products
-          to customers across Zambia.
-        </p>
-
-        <a href="#contact" class="primary-button">
-          Become a seller
-        </a>
-
-      </div>
-
-    </section>
-
-  </main>
-
-  <!-- Footer -->
-  <footer class="site-footer" id="contact">
-
-    <div class="container footer-grid">
-
-      <div class="footer-brand">
-        <a href="#" class="brand">
-          <span class="brand-name">VOSIVOSI</span>
-          <span class="brand-tagline">THE EVERYTHING STORE</span>
-        </a>
-
-        <p>
-          One marketplace. More possibilities.
-        </p>
-      </div>
-
-      <div class="footer-column">
-        <h3>Discover</h3>
-        <a href="#categories">Categories</a>
-        <a href="#products">Products</a>
-        <a href="#sellerSection">Sell with us</a>
-      </div>
-
-      <div class="footer-column">
-        <h3>Customer support</h3>
-        <a href="#contact">Contact us</a>
-        <a href="#contact">Delivery information</a>
-        <a href="#contact">Returns and refunds</a>
-      </div>
-
-      <div class="footer-column">
-        <h3>Payment options</h3>
-        <span>MTN MoMo</span>
-        <span>Airtel Money</span>
-        <span>Zamtel Kwacha</span>
-        <span>Card payments</span>
-      </div>
-
     </div>
 
-    <div class="container footer-bottom">
-      <p>
-        © 2026 VOSIVOSI. All rights reserved.
-      </p>
-    </div>
-
-  </footer>
-
-  <!-- Shopping Cart -->
-  <div
-    class="cart-overlay"
-    id="cartOverlay"
-    hidden
-  ></div>
-
-  <aside
-    class="cart-drawer"
-    id="cartDrawer"
-    aria-label="Shopping cart"
-    aria-hidden="true"
-    inert
-  >
-
-    <div class="cart-header">
-
-      <h2>Your shopping cart</h2>
-
-      <button
-        type="button"
-        id="closeCart"
-        aria-label="Close shopping cart"
-      >
-        ×
-      </button>
-
-    </div>
-
-    <div class="cart-items" id="cartItems">
-    </div>
-
-    <div class="cart-footer">
-
-      <div class="cart-total">
-        <span>Total</span>
-        <strong id="cartTotal">K0</strong>
+    <div class="side">
+      <div class="mini">
+        <h3>Sell on VOSIVOSI</h3>
+        <p>Open your shop and reach buyers from Livingstone to Kitwe.</p>
       </div>
-
-      <button
-        type="button"
-        class="checkout-button"
-        id="checkoutButton"
-      >
-        Continue to checkout
-      </button>
-
+      <div class="mini">
+        <h3>Load-shedding ready</h3>
+        <p>Power banks, solar kits and inverters in one place.</p>
+      </div>
     </div>
+  </section>
 
-  </aside>
+  <section class="perks">
+    <div class="perk"><b>Payment options</b>Mobile money integration is being prepared</div>
+    <div class="perk"><b>Delivery</b>Delivery arrangements are being finalised</div>
+    <div class="perk"><b>Local marketplace</b>Discover Zambian sellers</div>
+    <div class="perk"><b>More choice</b>Everyday products in one place</div>
+  </section>
 
-  <!-- Notifications -->
-  <div
-    class="notification"
-    id="notification"
-    role="status"
-    aria-live="polite"
-  ></div>
+  <h2 class="sec">Shop by category</h2>
+  <div class="tiles" id="tiles"></div>
+
+  <h2 class="sec" id="deals">
+    <span id="gtitle">Today's deals</span>
+    <a href="#" id="reset">View all</a>
+  </h2>
+  <div class="grid" id="grid"></div>
+
+  <div class="promo" id="sellerPromo">
+    <div>
+      <h3>Become a VOSIVOSI seller</h3>
+      <p>List your products and reach shoppers across Zambia.</p>
+    </div>
+    <button class="cta" id="sellerApplyBtn" type="button">Apply to become a seller →</button>
+  </div>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="fgrid">
+      <div>
+        <h4>VOSIVOSI</h4>
+        <ul><li>About us</li><li>Careers</li><li>Sell with us</li></ul>
+      </div>
+      <div>
+        <h4>Help</h4>
+        <ul><li>Track my order</li><li>Delivery information</li><li>Returns</li><li>Contact support</li></ul>
+      </div>
+      <div>
+        <h4>Shop</h4>
+        <ul><li>Electronics</li><li>Fashion</li><li>Solar &amp; Power</li><li>Home &amp; Kitchen</li></ul>
+      </div>
+      <div>
+        <h4>Payment integrations in progress</h4>
+        <div class="pay">
+          <span>MTN MoMo — planned</span>
+          <span>Airtel Money — planned</span>
+          <span>Zamtel Kwacha — planned</span>
+          <span>Card payments — planned</span>
+        </div>
+      </div>
+    </div>
+    <div class="copy">© 2026 VOSIVOSI Zambia. All rights reserved.</div>
+  </div>
+</footer>
+
+<div class="overlay" id="ov"></div>
+<aside class="drawer" id="drawer">
+  <div class="dh"><span>Your Cart</span><button id="closecart" aria-label="Close cart">×</button></div>
+  <div class="items" id="items"></div>
+  <div class="df">
+    <div class="tot"><span>Total</span><span id="total">K0</span></div>
+    <button class="pay-btn" id="checkout">Checkout coming soon</button>
+  </div>
+</aside>
+
+<div class="toast" id="toast" role="status"></div>
+
+<dialog class="account-dialog" id="accountDialog" aria-labelledby="accountTitle">
+  <button class="dialog-close" type="button" data-close="accountDialog" aria-label="Close">×</button>
+  <section id="authPanel">
+    <p class="dialog-kicker">YOUR VOSIVOSI ACCOUNT</p>
+    <h2 id="accountTitle">Sign in</h2>
+    <p class="dialog-intro">Sign in to manage your seller application and account.</p>
+    <form id="authForm">
+      <label for="authEmail">Email address</label>
+      <input id="authEmail" type="email" autocomplete="email" required>
+      <label for="authPassword">Password</label>
+      <input id="authPassword" type="password" autocomplete="current-password" minlength="8" required>
+      <button class="cta dialog-submit" id="authSubmit" type="submit">Sign in</button>
+    </form>
+    <button class="text-action" id="authModeToggle" type="button">New to VOSIVOSI? Create an account</button>
+    <button class="text-action" id="signOutBtn" type="button">Sign out</button>
+    <p class="form-message" id="authMessage" role="status"></p>
+  </section>
+  <section id="sellerStatusPanel" hidden>
+    <p class="dialog-kicker">YOUR VOSIVOSI SELLER ACCOUNT</p>
+    <h2 id="sellerStatusTitle">Seller application</h2>
+    <p class="dialog-intro" id="sellerStatusIntro">Your application status.</p>
+    <div class="seller-status-card">
+      <p><strong>Shop name:</strong> <span id="sellerStatusName"></span></p>
+      <p><strong>Location:</strong> <span id="sellerStatusCity"></span></p>
+      <p><strong>Status:</strong> <span id="sellerStatusValue"></span></p>
+      <p id="sellerStatusDetail" class="form-message" role="status"></p>
+    <a id="sellerDashboardLink" class="cta dialog-submit" href="seller.html" hidden>Open Seller Centre →</a>
+    </div>
+    <button class="text-action" id="sellerStatusRefresh" type="button">Refresh status</button>
+    <button class="text-action" id="sellerStatusSignOut" type="button">Sign out</button>
+  </section>
+</dialog>
+
+<dialog class="account-dialog" id="sellerDialog" aria-labelledby="sellerTitle">
+  <button class="dialog-close" type="button" data-close="sellerDialog" aria-label="Close">×</button>
+  <p class="dialog-kicker">JOIN THE MARKETPLACE</p>
+  <h2 id="sellerTitle">Apply to sell on VOSIVOSI</h2>
+  <p class="dialog-intro">Start with a few details. We'll review your application before your shop goes live.</p>
+  <form id="sellerForm">
+    <label for="sellerType">Seller type</label>
+    <select id="sellerType" required>
+      <option value="individual">Individual seller</option>
+      <option value="business">Registered business</option>
+    </select>
+    <label for="sellerName" id="sellerNameLabel">Your name</label>
+    <input id="sellerName" maxlength="100" required>
+    <label for="sellerEmail">Contact email</label>
+    <input id="sellerEmail" type="email" maxlength="254" required>
+    <label for="sellerPhone">Phone number</label>
+    <input id="sellerPhone" type="tel" maxlength="30" required>
+    <label for="sellerCity">City or town in Zambia</label>
+    <input id="sellerCity" maxlength="80" required>
+    <label for="sellerDescription">What would you like to sell? (optional)</label>
+    <textarea id="sellerDescription" rows="3" maxlength="1000"></textarea>
+    <button class="cta dialog-submit" type="submit">Submit application</button>
+  </form>
+  <p class="form-message" id="sellerMessage" role="status"></p>
+</dialog>
+
+<script src="config.js"></script>
+<script src="products.js"></script>
+<script src="app.js"></script>
+<script type="module" src="account.js"></script>
 
 </body>
 </html>
