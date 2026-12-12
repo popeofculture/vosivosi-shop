@@ -48,7 +48,7 @@ create policy buyer_addresses_delete_own on public.buyer_addresses
   for delete to authenticated using ((select auth.uid()) = user_id);
 
 revoke all on public.buyer_addresses from anon, public;
-grant select, insert, update, delete on public.buyer_addresses to authenticated;
+grant select, insert, update, delete on public.buyer_addresses to authenticated;\n-- Profile writes are safe because the existing INSERT/UPDATE policies enforce auth.uid() ownership.\ngrant insert, update on public.profiles to authenticated;\n
 grant all on public.buyer_addresses to service_role;
 
 create or replace function public.vosivosi_buyer_addresses_set_updated_at()
