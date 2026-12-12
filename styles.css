@@ -909,3 +909,83 @@ footer li {
   outline:3px solid var(--orange);
   outline-offset:3px;
 }
+
+
+/* Account, seller application and administrator dialogs */
+.account-dialog {
+  width:min(520px, calc(100% - 28px));
+  max-height:88vh;
+  margin:auto;
+  padding:26px;
+  border:1px solid var(--line);
+  border-radius:18px;
+  color:var(--ink);
+  box-shadow:0 22px 70px rgba(16,43,34,.25);
+}
+.account-dialog::backdrop { background:rgba(10,28,22,.68); }
+.account-dialog h2 { margin:4px 0 8px; color:var(--green); }
+.dialog-kicker {
+  margin:0 0 8px;
+  color:var(--orange);
+  font-size:11px;
+  font-weight:900;
+  letter-spacing:1.5px;
+}
+.dialog-intro { margin:0 0 20px; color:#607168; line-height:1.5; }
+.dialog-close {
+  float:right;
+  border:0;
+  background:transparent;
+  color:var(--green);
+  font-size:28px;
+  cursor:pointer;
+}
+.account-dialog form { display:grid; gap:8px; }
+.account-dialog label { margin-top:8px; font-size:13px; font-weight:800; }
+.account-dialog input,
+.account-dialog select,
+.account-dialog textarea {
+  width:100%;
+  padding:12px;
+  border:1px solid #CBD8D0;
+  border-radius:8px;
+  background:#fff;
+  color:var(--ink);
+  font:inherit;
+}
+.dialog-submit { width:100%; margin-top:12px; }
+.text-action {
+  margin-top:14px;
+  padding:6px 0;
+  border:0;
+  background:transparent;
+  color:var(--green);
+  font-weight:800;
+  text-decoration:underline;
+  cursor:pointer;
+}
+.form-message { min-height:20px; margin:12px 0 0; color:var(--green); font-size:13px; line-height:1.45; }
+.form-message.is-error { color:#A52C25; }
+.admin-list { display:grid; gap:12px; max-height:48vh; overflow:auto; }
+.admin-seller { padding:14px; border:1px solid var(--line); border-radius:12px; }
+.admin-seller h3 { margin:0 0 7px; color:var(--green); }
+.admin-seller p { margin:6px 0; font-size:13px; line-height:1.45; overflow-wrap:anywhere; }
+.admin-actions { display:flex; gap:8px; margin-top:10px; }
+.admin-actions button {
+  flex:1;
+  padding:10px;
+  border:0;
+  border-radius:8px;
+  color:white;
+  font-weight:800;
+  cursor:pointer;
+}
+.admin-approve { background:var(--green); }
+.admin-reject { background:#9D342B; }
+.admin-actions button:disabled { opacity:.55; cursor:wait; }
+[hidden] { display:none!important; }
+
+@media(max-width:560px) {
+  .account-dialog { padding:20px; }
+  .admin-actions { flex-direction:column; }
+}
