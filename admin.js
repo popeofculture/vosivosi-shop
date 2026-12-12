@@ -8,7 +8,85 @@ function msg(el,v,e=false){el.textContent=v;el.classList.toggle("is-error",e);}
 function el(tag,cls,txt){const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n;}
 function slugify(v){return v.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,145)||"product";}
 function money(v){return "K"+Number(v||0).toLocaleString("en-ZM",{minimumFractionDigits:2,maximumFractionDigits:2});}
-async function load(){const{data,error}=await db.rpc("vosivosi_admin_list_sellers",{p_status:"pending"});if(error){workspace.hidden=true;login.hidden=false;msg(authMsg,"This account is not authorised to access administration.",true);return false;}login.hidden=true;workspace.hidden=false;renderSellers(data||[]);await Promise.all([loadPayouts(),loadCategories(),loadProductReviews(),loadProductAudit()]);await loadPlatformProducts();await loadPlatformMovements();return true;}
+async function loadOrders(){
+const list=$("adminOrderList");list.replaceChildren(el("p","admin-muted","Loading customer orders…"));
+const{data,error}=await db.rpc("vosivosi_admin_list_orders",{p_status:$("adminOrderFilter").value});
+if(error){list.replaceChildren();msg($("adminOrderMessage"),"Orders could not be loaded: "+error.message,true);return;}
+list.replaceChildren();msg($("adminOrderMessage"),"");
+if(!data?.length){list.append(el("p","admin-muted","No orders match this filter."));return;}
+(data||[]).forEach(o=>{
+ const card=el("article","admin-seller");
+ const title=el("h3","",o.order_number+" · "+money(o.amount));
+ const meta=el("p","admin-meta",o.customer_name+" · "+o.customer_email+" · "+o.customer_phone+" · "+new Date(o.created_at).toLocaleString());
+ const status=el("p","admin-meta","Order: "+o.status+" · Payment: "+o.payment_status+" · Delivery quote: "+o.delivery_quote_status);
+ const address=o.delivery_address_snapshot||{};
+ const addressLine=[address.recipient_name,address.phone,address.address_line1,address.address_line2,address.city,address.province,"Zambia"].filter(Boolean).join(", ");
+ const delivery=el("p","admin-meta","Deliver to: "+(addressLine||"No address snapshot"));
+ const itemList=el("div","admin-meta");
+ (o.items||[]).forEach(item=>itemList.append(el("p","admin-meta",
+   item.product_name+" × "+item.quantity+" · "+money(item.line_total)+" · "+item.seller_name)));
+ const fulfilments=el("div","admin-meta");
+ if(o.seller_fulfilments?.length){
+   o.seller_fulfilments.forEach(x=>{
+     const kind=x.fulfilment_type==="platform"?"VOSIVOSI fulfilment ":"Seller fulfilment ";
+     fulfilments.append(el("p","admin-meta",
+       kind+x.order_number+" · "+x.seller_name+" · "+x.status+" · payment "+x.payment_status));
+     if(x.fulfilment_type==="platform"&&x.payment_status==="paid"&&["confirmed","processing","shipped"].includes(x.status)){
+       const next=x.status==="confirmed"?"processing":x.status==="processing"?"shipped":"delivered";
+       const label=next==="processing"?"Start VOSIVOSI fulfilment":next==="shipped"?"Mark VOSIVOSI order dispatched":"Mark VOSIVOSI order delivered";
+       const action=el("button","admin-approve",label);action.type="button";
+       action.addEventListener("click",async()=>{
+         let tracking=null;
+         if(next==="shipped"){tracking=prompt("Enter the courier or delivery tracking reference:");if(!tracking?.trim())return;}
+         action.disabled=true;
+         const{error:fulfilmentError}=await db.rpc("vosivosi_admin_update_platform_fulfilment",{
+           p_fulfilment_id:x.id,p_new_status:next,p_tracking_reference:tracking,p_note:null
+         });
+         if(fulfilmentError){msg($("adminOrderMessage"),fulfilmentError.message,true);action.disabled=false;return;}
+         msg($("adminOrderMessage"),"VOSIVOSI fulfilment status updated.");
+         await loadOrders();
+       });
+       const actionWrap=el("div","admin-actions");actionWrap.append(action);fulfilments.append(actionWrap);
+     }
+   });
+ }else{
+   fulfilments.append(el("p","admin-muted","No seller or platform fulfilment has been generated for this order."));
+ }
+ card.append(title,meta,status,delivery,itemList,fulfilments);
+ if(o.delivery_quote_status==="accepted"){
+   card.append(el("p","admin-meta","Delivery fee: "+money(o.delivery_fee)+" · Order total: "+money(Number(o.amount)+Number(o.delivery_fee))));
+ }else if(o.delivery_quote_status==="quoted"){
+   card.append(el("p","admin-meta","Delivery quote issued: "+money(o.delivery_fee)+" · Awaiting buyer acceptance."));
+ }
+ if(o.status==="pending"&&o.payment_status==="unpaid"&&o.delivery_quote_status==="pending"){
+   const form=el("div","admin-form");
+   const feeLabel=el("label","","Delivery fee (ZMW)");
+   const fee=document.createElement("input");fee.type="number";fee.min="0";fee.max="100000";fee.step="0.01";fee.value="0.00";fee.required=true;
+   feeLabel.append(fee);
+   const noteLabel=el("label","","Delivery quote explanation");
+   const note=document.createElement("textarea");note.rows=2;note.maxLength=1000;note.placeholder="Coverage, courier or collection details. Explain the quote.";note.required=true;
+   noteLabel.append(note);
+   const actions=el("div","admin-actions wide");
+   const issue=el("button","admin-approve","Issue delivery quote");issue.type="button";
+   issue.addEventListener("click",async()=>{
+     const amount=Number(fee.value),explanation=note.value.trim();
+     if(!Number.isFinite(amount)||amount<0||amount>100000||explanation.length<3){
+       msg($("adminOrderMessage"),"Enter a valid delivery fee and explain the delivery arrangement.",true);return;
+     }
+     issue.disabled=true;
+     const{error:quoteError}=await db.rpc("vosivosi_admin_set_delivery_quote",{
+       p_order_id:o.id,p_delivery_fee:amount,p_note:explanation
+     });
+     if(quoteError){msg($("adminOrderMessage"),quoteError.message,true);issue.disabled=false;return;}
+     msg($("adminOrderMessage"),"Delivery quote issued for "+o.order_number+". The buyer can review it in their account.");
+     await loadOrders();
+   });
+   actions.append(issue);form.append(feeLabel,noteLabel,actions);card.append(form);
+ }
+ list.append(card);
+});
+}
+async function load(){const{data,error}=await db.rpc("vosivosi_admin_list_sellers",{p_status:"pending"});if(error){workspace.hidden=true;login.hidden=false;msg(authMsg,"This account is not authorised to access administration.",true);return false;}login.hidden=true;workspace.hidden=false;renderSellers(data||[]);await Promise.all([loadPayouts(),loadCategories(),loadProductReviews(),loadProductAudit(),loadOrders()]);await loadPlatformProducts();await loadPlatformMovements();return true;}
 function renderSellers(sellers){const list=$("adminSellerList");list.replaceChildren();if(!sellers.length){list.append(el("p","admin-muted","There are no pending seller applications."));return;}sellers.forEach(s=>{const card=el("article","admin-seller"),title=el("h3","",s.business_name||"Seller application"),meta=el("p","admin-meta",[s.seller_type==="business"?"Registered business":"Individual",s.city||"Location not supplied",s.contact_email||"No email supplied",s.phone||"No phone supplied"].join(" · ")),desc=el("p","admin-meta",s.description||"No product description supplied."),notes=document.createElement("textarea");notes.rows=2;notes.maxLength=1000;notes.placeholder="Review note (required when rejecting)";const actions=el("div","admin-actions");["approved","rejected"].forEach(decision=>{const b=el("button",decision==="approved"?"admin-approve":"admin-reject",decision==="approved"?"Approve seller":"Reject");b.type="button";b.addEventListener("click",async()=>{if(decision==="rejected"&&!notes.value.trim()){msg(adminMsg,"Add a reason before rejecting an application.",true);return;}b.disabled=true;const{error}=await db.rpc("vosivosi_admin_review_seller",{p_seller_id:s.id,p_decision:decision,p_notes:notes.value.trim()||null});if(error){msg(adminMsg,error.message,true);b.disabled=false;return;}msg(adminMsg,"Application "+decision+". The audit event was recorded.");await load();});actions.append(b);});card.append(title,meta,desc,notes,actions);list.append(card);});}
 async function loadPayouts(){const list=$("adminPayoutList");list.replaceChildren(el("p","admin-muted","Loading payout requests…"));const{data,error}=await db.rpc("vosivosi_admin_list_payouts",{p_status:"all"});if(error){list.replaceChildren();msg(payoutMsg,error.message,true);return;}list.replaceChildren();const pending=(data||[]).filter(p=>["pending","approved"].includes(p.status));if(!pending.length){list.append(el("p","admin-muted","There are no pending or approved payout requests."));return;}pending.forEach(p=>{const card=el("article","admin-seller"),title=el("h3","",money(p.amount)+" · "+p.payout_method.replaceAll("_"," ")),meta=el("p","admin-meta","Seller "+p.seller_id+" · "+p.status+" · "+new Date(p.requested_at).toLocaleString()),account=el("p","admin-meta","Payee: "+p.account_name+" · Destination: "+p.account_identifier),note=el("p","admin-meta",p.seller_note||"No seller note."),adminNote=document.createElement("textarea");adminNote.rows=2;adminNote.maxLength=1000;adminNote.placeholder="Admin note (required when rejecting)";const actions=el("div","admin-actions");(p.status==="pending"?["approved","rejected"]:["paid"]).forEach(decision=>{const b=el("button",decision==="rejected"?"admin-reject":"admin-approve",decision==="approved"?"Approve payout":decision==="paid"?"Mark paid":"Reject payout");b.type="button";b.addEventListener("click",async()=>{if(decision==="rejected"&&!adminNote.value.trim()){msg(payoutMsg,"A reason is required when rejecting a payout.",true);return;}b.disabled=true;const{error}=await db.rpc("vosivosi_admin_review_payout",{p_request_id:p.id,p_decision:decision,p_notes:adminNote.value.trim()||null});if(error){msg(payoutMsg,error.message,true);b.disabled=false;return;}msg(payoutMsg,"Payout "+decision+". Audit history updated.");await loadPayouts();});actions.append(b);});card.append(title,meta,account,note,adminNote,actions);list.append(card);});}
 async function loadCategories(){const{data,error}=await db.from("categories").select("id,name").eq("is_active",true).order("sort_order").order("name");if(error){msg(platformMsg,"Categories could not be loaded: "+error.message,true);return;}categories=data||[];const select=$("platformCategory");select.replaceChildren(new Option("Choose category",""));categories.forEach(c=>select.add(new Option(c.name,c.id)));}
@@ -25,6 +103,7 @@ $("platformRefresh").addEventListener("click",async()=>{await Promise.all([loadP
 $("productReviewRefresh").addEventListener("click",loadProductReviews);$("productReviewFilter").addEventListener("change",loadProductReviews);
 $("adminAuthForm").addEventListener("submit",async e=>{e.preventDefault();const b=$("adminLoginButton");b.disabled=true;msg(authMsg,"Signing in…");const{error}=await db.auth.signInWithPassword({email:$("adminEmail").value.trim(),password:$("adminPassword").value});b.disabled=false;if(error){msg(authMsg,error.message,true);return;}await load();});
 $("adminRefresh").addEventListener("click",load);$("adminPayoutRefresh").addEventListener("click",loadPayouts);
+$("adminOrderRefresh").addEventListener("click",loadOrders);$("adminOrderFilter").addEventListener("change",loadOrders);
 $("adminSignOut").addEventListener("click",async()=>{await db.auth.signOut();workspace.hidden=true;login.hidden=false;msg(authMsg,"You have signed out.");});
 db.auth.getSession().then(({data})=>{if(data.session)load();});
 })();

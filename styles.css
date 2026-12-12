@@ -1125,3 +1125,26 @@ footer li {
   .account-section-heading { align-items:flex-start; }
   .account-small-button { padding:8px; font-size:11px; }
 }
+
+/* Checkout and buyer order history */
+.checkout-dialog { width:min(560px, calc(100% - 24px)); }
+.checkout-dialog form { display:grid; gap:9px; }
+.checkout-address-preview { padding:12px; border:1px solid #DCE5DE; border-radius:10px; background:#F8FAF8; color:#53665B; font-size:13px; line-height:1.5; }
+.checkout-total-row { display:flex; justify-content:space-between; gap:12px; margin-top:8px; padding-top:14px; border-top:1px solid #DCE5DE; color:#183D32; }
+.checkout-note,.buyer-order-delivery { color:#607168; font-size:12px; line-height:1.5; }
+.checkout-success { padding:16px; border:1px solid #C8D5CC; border-radius:12px; background:#F8FAF8; }
+.checkout-success strong { color:#183D32; font-size:17px; }
+.checkout-success p { color:#53665B; line-height:1.5; overflow-wrap:anywhere; }
+.buyer-order-list { display:grid; gap:12px; }
+.buyer-order-card { padding:14px; border:1px solid #DCE5DE; border-radius:12px; background:#fff; }
+.buyer-order-heading { display:flex; justify-content:space-between; align-items:center; gap:12px; color:#183D32; }
+.buyer-order-heading span { color:#6B7C72; font-size:12px; }
+.buyer-order-status { margin:8px 0; color:#53665B; font-size:12px; text-transform:capitalize; }
+.buyer-order-lines { margin:8px 0; padding-left:18px; color:#30473A; font-size:13px; line-height:1.6; }
+.buyer-order-total { display:block; margin-top:10px; color:#183D32; }
+.buyer-order-delivery { margin:6px 0 0; }
+.checkout-dialog .account-empty-state { margin-top:10px; }
+@media(max-width:420px) {
+  .checkout-dialog { padding:20px 16px; }
+  .buyer-order-heading { align-items:flex-start; flex-direction:column; gap:4px; }
+}

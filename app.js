@@ -469,6 +469,156 @@
     }
   }
 
+  /* Transactional buyer checkout */
+  let checkoutAddresses = [];
+  let checkoutIdempotencyKey = null;
+
+  function checkoutSubtotal() {
+    return Object.entries(cart).reduce((sum, [id, quantity]) => {
+      const product = products.find(item => String(item.id) === String(id));
+      return sum + (product ? product.p * quantity : 0);
+    }, 0);
+  }
+
+  function updateCheckoutAddressPreview() {
+    const selected = checkoutAddresses.find(address => address.id === $("checkoutAddress").value);
+    const preview = $("checkoutAddressPreview");
+    if (!selected) {
+      preview.textContent = "Choose a saved delivery address.";
+      return;
+    }
+    preview.textContent = [
+      selected.recipient_name + " · " + selected.phone,
+      selected.address_line1,
+      selected.address_line2,
+      selected.city,
+      selected.province,
+      "Zambia"
+    ].filter(Boolean).join(", ");
+  }
+
+  async function openCheckout() {
+    if (!Object.keys(cart).length) {
+      toast("Your cart is empty.");
+      return;
+    }
+    const db = window.VOSI_SUPABASE;
+    if (!db) {
+      toast("Account services are still loading. Please try again.");
+      return;
+    }
+    const { data: { session }, error: sessionError } = await db.auth.getSession();
+    if (sessionError || !session?.user) {
+      toast("Sign in to continue checkout.");
+      const account = $("accountDialog");
+      if (account && !account.open) account.showModal();
+      return;
+    }
+
+    const dialog = $("checkoutDialog");
+    $("checkoutSuccess").hidden = true;
+    $("checkoutMessage").textContent = "";
+    $("checkoutForm").hidden = false;
+    $("checkoutNoAddress").hidden = true;
+    $("checkoutSubtotal").textContent = K(checkoutSubtotal().toFixed(2));
+    checkoutIdempotencyKey = sessionStorage.getItem("vosivosi_checkout_idempotency_v1");
+    if (!checkoutIdempotencyKey) {
+      checkoutIdempotencyKey = crypto.randomUUID();
+      sessionStorage.setItem("vosivosi_checkout_idempotency_v1", checkoutIdempotencyKey);
+    }
+
+    const { data, error } = await db.from("buyer_addresses")
+      .select("id,label,recipient_name,phone,address_line1,address_line2,city,province,is_default")
+      .eq("user_id", session.user.id)
+      .order("is_default", { ascending: false })
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      $("checkoutMessage").textContent = "Your saved addresses could not be loaded. Please try again.";
+      $("checkoutMessage").classList.add("is-error");
+      if (!dialog.open) dialog.showModal();
+      return;
+    }
+
+    checkoutAddresses = data || [];
+    const select = $("checkoutAddress");
+    select.replaceChildren(new Option("Choose a delivery address", ""));
+    checkoutAddresses.forEach(address => {
+      const label = address.label + " — " + address.address_line1 + ", " + address.city;
+      select.add(new Option(label, address.id));
+    });
+
+    const defaultAddress = checkoutAddresses.find(address => address.is_default) || checkoutAddresses[0];
+    if (defaultAddress) {
+      select.value = defaultAddress.id;
+      updateCheckoutAddressPreview();
+      $("checkoutForm").hidden = false;
+      $("checkoutNoAddress").hidden = true;
+    } else {
+      $("checkoutForm").hidden = true;
+      $("checkoutNoAddress").hidden = false;
+      $("checkoutAddressPreview").textContent = "Add an address to continue.";
+    }
+    if (!dialog.open) dialog.showModal();
+  }
+
+  async function submitCheckout(event) {
+    event.preventDefault();
+    const db = window.VOSI_SUPABASE;
+    const submit = $("checkoutSubmit");
+    if (!db || !checkoutIdempotencyKey) {
+      $("checkoutMessage").textContent = "Checkout is not ready. Please close and try again.";
+      $("checkoutMessage").classList.add("is-error");
+      return;
+    }
+
+    const items = Object.entries(cart)
+      .filter(([id, quantity]) => products.some(product => String(product.id) === String(id)) && quantity > 0)
+      .map(([product_id, quantity]) => ({ product_id, quantity }));
+
+    if (!items.length) {
+      $("checkoutMessage").textContent = "Your cart has no available products. Refresh the catalogue and try again.";
+      $("checkoutMessage").classList.add("is-error");
+      return;
+    }
+
+    submit.disabled = true;
+    $("checkoutMessage").classList.remove("is-error");
+    $("checkoutMessage").textContent = "Checking prices and stock, then creating your order…";
+    try {
+      const { data, error } = await db.rpc("vosivosi_create_checkout_order", {
+        p_items: items,
+        p_address_id: $("checkoutAddress").value,
+        p_idempotency_key: checkoutIdempotencyKey
+      });
+      if (error) throw error;
+      if (!data?.order_id || !data?.order_number) {
+        throw new Error("The order response was incomplete. Please contact support before retrying.");
+      }
+
+      $("checkoutForm").hidden = true;
+      $("checkoutNoAddress").hidden = true;
+      $("checkoutSuccess").hidden = false;
+      $("checkoutSuccessNumber").textContent = "Order " + data.order_number;
+      $("checkoutSuccessDetails").textContent =
+        "Products subtotal: " + K(data.amount) + ". Your order is awaiting payment setup and a delivery quote.";
+      $("checkoutMessage").textContent = "";
+      cart = {};
+      saveCart();
+      drawCart();
+      sessionStorage.removeItem("vosivosi_checkout_idempotency_v1");
+      checkoutIdempotencyKey = null;
+      await loadLiveProducts();
+    } catch (error) {
+      console.error("Checkout failed:", error);
+      $("checkoutMessage").textContent = error.message ||
+        "We could not create your order. Your cart has been kept; please try again.";
+      $("checkoutMessage").classList.add("is-error");
+    } finally {
+      submit.disabled = false;
+    }
+  }
+
   /* Event listeners */
 
   $("cartbtn").addEventListener("click", () => toggleCart(true));
@@ -503,13 +653,20 @@
     });
   });
 
-  $("checkout").addEventListener("click", () => {
-    if (!Object.keys(cart).length) {
-      toast("Your cart is empty.");
-      return;
+  $("checkout").addEventListener("click", openCheckout);
+  $("checkoutAddress").addEventListener("change", updateCheckoutAddressPreview);
+  $("checkoutForm").addEventListener("submit", submitCheckout);
+  $("checkoutClose").addEventListener("click", () => $("checkoutDialog").close());
+  $("checkoutDone").addEventListener("click", () => $("checkoutDialog").close());
+  $("checkoutAddAddress").addEventListener("click", async () => {
+    $("checkoutDialog").close();
+    if (window.VOSI_OPEN_ADD_ADDRESS) {
+      await window.VOSI_OPEN_ADD_ADDRESS();
+    } else {
+      const account = $("accountDialog");
+      if (account && !account.open) account.showModal();
+      toast("Open Delivery addresses and add an address, then return to checkout.");
     }
-
-    toast("Checkout is not connected yet. Your cart is saved.");
   });
 
 
