@@ -822,7 +822,6 @@ footer li {
   .hero { grid-template-columns:1fr; }
   .side { grid-template-columns:1fr 1fr; }
   .perks { grid-template-columns:1fr 1fr; }
-  .hlinks .acct { display:none; }
   .hero-slide { padding:30px 52px 44px; }
   .hero-slide h1 { font-size:34px; }
   #heroCarousel { min-height:315px; }
@@ -1025,3 +1024,9 @@ footer li {
   font-weight:900;
   text-transform:capitalize;
 }
+
+/* Account access remains visible on tablets and phones */
+.acct{border:1px solid rgba(255,255,255,.35);border-radius:8px;padding:9px 11px;background:rgba(255,255,255,.1);color:#fff;text-align:left;font-size:12px;line-height:1.25;white-space:nowrap}
+.acct b{display:block;font-size:13px}
+@media(max-width:560px){.hlinks{margin-left:auto;gap:6px}.acct{padding:7px 8px;font-size:10px}.acct b{font-size:11px}.cartbtn{padding:7px 8px;font-size:11px;white-space:nowrap}}
+@media(max-width:360px){.logo{font-size:20px;letter-spacing:1px}.logo small{font-size:7px;letter-spacing:1.3px}.acct{padding:6px;font-size:9px}.acct b{font-size:10px}}
