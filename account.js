@@ -8,13 +8,11 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
   const accountDialog = $("accountDialog");
   const sellerDialog = $("sellerDialog");
   const authPanel = $("authPanel");
-  const adminPanel = $("adminPanel");
   const sellerStatusPanel = $("sellerStatusPanel");
   const authMessage = $("authMessage");
   const sellerMessage = $("sellerMessage");
   let mode = "signin";
   let currentUser = null;
-  let adminAccess = false;
 
   if (!cfg?.supabaseUrl || !cfg?.supabasePublishableKey) {
     $("accountBtn").disabled = true;
@@ -52,28 +50,6 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
     message(authMessage, "");
   }
 
-  async function loadAdminPanel() {
-    if (!currentUser) return false;
-
-    const { data, error } = await supabase.rpc("vosivosi_admin_list_sellers", {
-      p_status: "pending"
-    });
-
-    if (error) {
-      adminAccess = false;
-      adminPanel.hidden = true;
-      authPanel.hidden = false;
-      return false;
-    }
-
-    adminAccess = true;
-    authPanel.hidden = true;
-    adminPanel.hidden = false;
-    renderAdminSellers(data || []);
-    return true;
-  }
-
-
   async function loadSellerStatus() {
     if (!currentUser) return false;
     const { data, error } = await supabase.from("sellers")
@@ -89,7 +65,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
       return false;
     }
     authPanel.hidden = true;
-    adminPanel.hidden = true;
+
     sellerStatusPanel.hidden = false;
     $("sellerStatusName").textContent = data.business_name || "Your shop";
     $("sellerStatusCity").textContent = data.city || "Not supplied";
@@ -109,79 +85,12 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
     return true;
   }
 
-  function renderAdminSellers(sellers) {
-    const list = $("adminSellerList");
-    list.replaceChildren();
-
-    if (!sellers.length) {
-      const empty = document.createElement("p");
-      empty.className = "form-message";
-      empty.textContent = "There are no pending seller applications.";
-      list.appendChild(empty);
-      return;
-    }
-
-    sellers.forEach(seller => {
-      const card = document.createElement("article");
-      card.className = "admin-seller";
-
-      const title = document.createElement("h3");
-      title.textContent = seller.business_name;
-      const meta = document.createElement("p");
-      meta.textContent = [
-        seller.seller_type === "business" ? "Registered business" : "Individual",
-        seller.city || "Location not supplied",
-        seller.contact_email || "No email supplied",
-        seller.phone || "No phone supplied"
-      ].join(" · ");
-      const description = document.createElement("p");
-      description.textContent = seller.description || "No product description supplied.";
-      const notes = document.createElement("textarea");
-      notes.rows = 2;
-      notes.maxLength = 1000;
-      notes.placeholder = "Review note (required when rejecting)";
-      const actions = document.createElement("div");
-      actions.className = "admin-actions";
-
-      ["approved", "rejected"].forEach(decision => {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.className = decision === "approved" ? "admin-approve" : "admin-reject";
-        button.textContent = decision === "approved" ? "Approve seller" : "Reject";
-        button.addEventListener("click", async () => {
-          if (decision === "rejected" && !notes.value.trim()) {
-            message($("adminMessage"), "Add a reason before rejecting an application.", true);
-            return;
-          }
-          button.disabled = true;
-          const { error } = await supabase.rpc("vosivosi_admin_review_seller", {
-            p_seller_id: seller.id,
-            p_decision: decision,
-            p_notes: notes.value.trim() || null
-          });
-          if (error) {
-            message($("adminMessage"), error.message || "The review could not be saved.", true);
-            button.disabled = false;
-            return;
-          }
-          message($("adminMessage"), "Application " + decision + ". The audit event was recorded.");
-          await loadAdminPanel();
-        });
-        actions.appendChild(button);
-      });
-
-      card.append(title, meta, description, notes, actions);
-      list.appendChild(card);
-    });
-  }
-
   async function refreshAccount() {
     const { data } = await supabase.auth.getSession();
     currentUser = data.session?.user || null;
 
     const accountBtn = $("accountBtn");
     $("signOutBtn").hidden = !currentUser;
-    $("adminSignOutBtn").hidden = !currentUser;
     if (currentUser) {
       accountBtn.replaceChildren(
         document.createTextNode("Hello, " + (currentUser.email || "there")),
@@ -198,16 +107,15 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
   $("accountBtn").addEventListener("click", async () => {
     await refreshAccount();
     if (currentUser) {
-      const isAdmin = await loadAdminPanel();
-      if (!isAdmin && !(await loadSellerStatus())) {
+      if (!(await loadSellerStatus())) {
         authPanel.hidden = false;
-        adminPanel.hidden = true;
+
         sellerStatusPanel.hidden = true;
         message(authMessage, "Signed in as " + currentUser.email + ". Your account is active.");
       }
     } else {
       authPanel.hidden = false;
-      adminPanel.hidden = true;
+
       setAuthMode("signin");
     }
     openDialog(accountDialog);
@@ -242,10 +150,9 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
     }
 
     await refreshAccount();
-    const isAdmin = await loadAdminPanel();
-    if (!isAdmin && !(await loadSellerStatus())) {
+    if (!(await loadSellerStatus())) {
       authPanel.hidden = false;
-      adminPanel.hidden = true;
+
       sellerStatusPanel.hidden = true;
       message(authMessage, "You're signed in. You can now submit a seller application.");
     }
@@ -258,26 +165,14 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
       return;
     }
     currentUser = null;
-    adminAccess = false;
+
     await refreshAccount();
     authPanel.hidden = false;
-    adminPanel.hidden = true;
+
     setAuthMode("signin");
     message(authMessage, "You have signed out.");
   });
 
-  $("adminSignOutBtn").addEventListener("click", async () => {
-    await supabase.auth.signOut();
-    currentUser = null;
-    adminAccess = false;
-    await refreshAccount();
-    adminPanel.hidden = true;
-    authPanel.hidden = false;
-    setAuthMode("signin");
-    message(authMessage, "You have signed out.");
-  });
-
-  $("adminRefresh").addEventListener("click", loadAdminPanel);
   $("sellerStatusRefresh").addEventListener("click", loadSellerStatus);
   $("sellerStatusSignOut").addEventListener("click", async () => {
     const { error } = await supabase.auth.signOut();
@@ -298,13 +193,12 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
     if (!currentUser) {
       setAuthMode("signin");
       authPanel.hidden = false;
-      adminPanel.hidden = true;
+
       openDialog(accountDialog);
       message(authMessage, "Sign in or create an account before applying to sell.");
       return;
     }
-    const isAdmin = await loadAdminPanel();
-    if (!isAdmin && await loadSellerStatus()) {
+    if (await loadSellerStatus()) {
       openDialog(accountDialog);
       return;
     }
