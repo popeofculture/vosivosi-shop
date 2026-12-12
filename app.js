@@ -542,10 +542,12 @@
           body: "{}"
         }
       );
-      if (!sellerDirectoryResponse.ok) {
-        throw new Error("Public seller directory request failed (" + sellerDirectoryResponse.status + ")");
+      let sellerDirectory = [];
+      if (sellerDirectoryResponse.ok) {
+        sellerDirectory = await sellerDirectoryResponse.json();
+      } else {
+        console.warn("Public seller names are temporarily unavailable:", sellerDirectoryResponse.status);
       }
-      const sellerDirectory = await sellerDirectoryResponse.json();
       const sellerNames = new Map(
         sellerDirectory.map(seller => [seller.seller_id, seller.shop_name])
       );
