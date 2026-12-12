@@ -49,12 +49,24 @@ button { cursor:pointer; font:inherit; }
   width:max-content;
   white-space:nowrap;
   will-change:transform;
-  animation:scrollMarquee 28s linear infinite;
+  animation:scrollMarquee 34s linear infinite;
 }
 
 @keyframes scrollMarquee {
-  from { transform:translate3d(0,0,0); }
-  to { transform:translate3d(-50%,0,0); }
+  from { transform:translate3d(100vw,0,0); }
+  to { transform:translate3d(-100%,0,0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marquee-track {
+    animation:none;
+    transform:none;
+    width:100%;
+    white-space:normal;
+    justify-content:center;
+    flex-wrap:wrap;
+    gap:8px 16px;
+  }
 }
 
 .topstrip:hover .marquee-track {
