@@ -1007,3 +1007,21 @@ footer li {
   }
   .hlinks .acct b { display:none; }
 }
+
+/* Seller account status */
+.seller-status-card {
+  padding:16px;
+  border:1px solid var(--line);
+  border-radius:12px;
+  background:#F7FAF7;
+}
+.seller-status-card p {
+  margin:7px 0;
+  line-height:1.5;
+  overflow-wrap:anywhere;
+}
+.seller-status-card #sellerStatusValue {
+  color:var(--green);
+  font-weight:900;
+  text-transform:capitalize;
+}
