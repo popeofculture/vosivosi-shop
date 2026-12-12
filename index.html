@@ -178,6 +178,19 @@
     <button class="text-action" id="signOutBtn" type="button">Sign out</button>
     <p class="form-message" id="authMessage" role="status"></p>
   </section>
+  <section id="sellerStatusPanel" hidden>
+    <p class="dialog-kicker">YOUR VOSIVOSI SELLER ACCOUNT</p>
+    <h2 id="sellerStatusTitle">Seller application</h2>
+    <p class="dialog-intro" id="sellerStatusIntro">Your application status.</p>
+    <div class="seller-status-card">
+      <p><strong>Shop name:</strong> <span id="sellerStatusName"></span></p>
+      <p><strong>Location:</strong> <span id="sellerStatusCity"></span></p>
+      <p><strong>Status:</strong> <span id="sellerStatusValue"></span></p>
+      <p id="sellerStatusDetail" class="form-message" role="status"></p>
+    </div>
+    <button class="text-action" id="sellerStatusRefresh" type="button">Refresh status</button>
+    <button class="text-action" id="sellerStatusSignOut" type="button">Sign out</button>
+  </section>
   <section id="adminPanel" hidden>
     <p class="dialog-kicker">VOSIVOSI ADMINISTRATION</p>
     <h2>Seller applications</h2>
