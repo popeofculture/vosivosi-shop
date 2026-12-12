@@ -532,7 +532,7 @@
       const rows = await response.json();
       const sellerDirectoryResponse = await fetch(
         VOSI_CONFIG.supabaseUrl.replace(/\/$/, "") +
-          "/rest/v1/sellers?select=id,business_name,slug&status=eq.approved",
+          "/rest/v1/sellers?select=id,business_name,slug",
         {
           headers: {
             apikey: VOSI_CONFIG.supabasePublishableKey
