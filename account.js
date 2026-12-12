@@ -8,11 +8,12 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
   const accountDialog = $("accountDialog");
   const sellerDialog = $("sellerDialog");
   const authPanel = $("authPanel");
-  const sellerStatusPanel = $("sellerStatusPanel");
+  const buyerAccountPanel = $("buyerAccountPanel");
   const authMessage = $("authMessage");
   const sellerMessage = $("sellerMessage");
   let mode = "signin";
   let currentUser = null;
+  let addresses = [];
 
   if (!cfg?.supabaseUrl || !cfg?.supabasePublishableKey) {
     $("accountBtn").disabled = true;
@@ -26,12 +27,13 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
   });
 
   function message(target, text, isError = false) {
+    if (!target) return;
     target.textContent = text;
     target.classList.toggle("is-error", isError);
   }
 
   function openDialog(dialog) {
-    if (!dialog.open) dialog.showModal();
+    if (dialog && !dialog.open) dialog.showModal();
   }
 
   function closeDialog(id) {
@@ -50,73 +52,296 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
     message(authMessage, "");
   }
 
+  async function refreshAccount() {
+    const { data, error } = await supabase.auth.getSession();
+    if (error) console.error("Could not refresh account session:", error);
+    currentUser = data?.session?.user || null;
+    const accountBtn = $("accountBtn");
+    accountBtn.replaceChildren(
+      document.createTextNode(currentUser ? "Hello, there" : "Hello, Sign in"),
+      Object.assign(document.createElement("b"), { textContent: "Account & Orders" })
+    );
+    return currentUser;
+  }
+
+  function setAccountTab(tab) {
+    document.querySelectorAll("[data-account-tab]").forEach(button => {
+      const active = button.dataset.accountTab === tab;
+      button.classList.toggle("is-active", active);
+      button.setAttribute("aria-selected", String(active));
+    });
+    $("buyerProfileView").hidden = tab !== "profile";
+    $("buyerAddressesView").hidden = tab !== "addresses";
+    $("buyerOrdersView").hidden = tab !== "orders";
+  }
+
+  async function loadBuyerProfile() {
+    if (!currentUser) return;
+    const { data, error } = await supabase.from("profiles")
+      .select("full_name, phone").eq("id", currentUser.id).maybeSingle();
+    if (error) {
+      message($("buyerProfileMessage"), "We couldn't load your profile. Please try again.", true);
+      console.error("Profile load failed:", error);
+      return;
+    }
+    $("buyerFullName").value = data?.full_name || "";
+    $("buyerPhone").value = data?.phone || "";
+    $("buyerWelcome").textContent = data?.full_name ? "Hello, " + data.full_name.split(" ")[0] : "Your account";
+    $("buyerEmail").textContent = currentUser.email || "";
+  }
+
+  async function saveBuyerProfile(event) {
+    event.preventDefault();
+    if (!currentUser) return;
+    const button = $("buyerProfileSave");
+    button.disabled = true;
+    message($("buyerProfileMessage"), "Saving your details…");
+    const fullName = $("buyerFullName").value.trim();
+    const phone = $("buyerPhone").value.trim();
+    const { error } = await supabase.from("profiles").upsert({
+      id: currentUser.id,
+      full_name: fullName,
+      phone: phone || null,
+      updated_at: new Date().toISOString()
+    }, { onConflict: "id" });
+    button.disabled = false;
+    if (error) {
+      console.error("Profile save failed:", error);
+      message($("buyerProfileMessage"), "Your details could not be saved. Please check the fields and try again.", true);
+      return;
+    }
+    $("buyerWelcome").textContent = "Hello, " + fullName.split(" ")[0];
+    message($("buyerProfileMessage"), "Your details have been saved.");
+  }
+
+  function addressText(address) {
+    return [address.address_line1, address.address_line2, address.city, address.province, "Zambia"]
+      .filter(Boolean).join(", ");
+  }
+
+  function renderAddresses() {
+    const list = $("buyerAddressList");
+    list.replaceChildren();
+    if (!addresses.length) {
+      const empty = document.createElement("div");
+      empty.className = "account-empty-state";
+      const heading = document.createElement("strong");
+      heading.textContent = "No delivery addresses saved";
+      const copy = document.createElement("p");
+      copy.textContent = "Add your home or work address to make future checkout quicker.";
+      empty.append(heading, copy);
+      list.append(empty);
+      return;
+    }
+    addresses.forEach(address => {
+      const card = document.createElement("article");
+      card.className = "buyer-address-card";
+      const heading = document.createElement("div");
+      heading.className = "buyer-address-card-heading";
+      const title = document.createElement("strong");
+      title.textContent = address.label;
+      heading.append(title);
+      if (address.is_default) {
+        const tag = document.createElement("span");
+        tag.className = "address-default-tag";
+        tag.textContent = "Default";
+        heading.append(tag);
+      }
+      const recipient = document.createElement("p");
+      recipient.textContent = address.recipient_name + " · " + address.phone;
+      const location = document.createElement("p");
+      location.textContent = addressText(address);
+      card.append(heading, recipient, location);
+      if (address.delivery_instructions) {
+        const instructions = document.createElement("p");
+        instructions.className = "address-instructions";
+        instructions.textContent = "Delivery note: " + address.delivery_instructions;
+        card.append(instructions);
+      }
+      const actions = document.createElement("div");
+      actions.className = "buyer-address-actions";
+      const edit = document.createElement("button");
+      edit.type = "button";
+      edit.textContent = "Edit";
+      edit.addEventListener("click", () => openAddressForm(address));
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.textContent = "Delete";
+      remove.addEventListener("click", () => deleteAddress(address.id));
+      actions.append(edit, remove);
+      if (!address.is_default) {
+        const makeDefault = document.createElement("button");
+        makeDefault.type = "button";
+        makeDefault.textContent = "Make default";
+        makeDefault.addEventListener("click", () => setDefaultAddress(address.id));
+        actions.append(makeDefault);
+      }
+      card.append(actions);
+      list.append(card);
+    });
+  }
+
+  async function loadAddresses() {
+    if (!currentUser) return;
+    const { data, error } = await supabase.from("buyer_addresses")
+      .select("id,label,recipient_name,phone,address_line1,address_line2,city,province,postal_code,delivery_instructions,is_default,created_at")
+      .eq("user_id", currentUser.id).order("is_default", { ascending: false }).order("created_at", { ascending: false });
+    if (error) {
+      console.error("Address load failed:", error);
+      message($("buyerAddressMessage"), "Your addresses could not be loaded. Please refresh and try again.", true);
+      return;
+    }
+    addresses = data || [];
+    renderAddresses();
+  }
+
+  function resetAddressForm() {
+    $("buyerAddressForm").reset();
+    $("buyerAddressId").value = "";
+    $("buyerAddressFormTitle").textContent = "Add delivery address";
+    message($("buyerAddressMessage"), "");
+  }
+
+  function openAddressForm(address = null) {
+    resetAddressForm();
+    $("buyerAddressForm").hidden = false;
+    if (address) {
+      $("buyerAddressFormTitle").textContent = "Edit delivery address";
+      $("buyerAddressId").value = address.id;
+      $("buyerAddressLabel").value = address.label || "";
+      $("buyerRecipient").value = address.recipient_name || "";
+      $("buyerAddressPhone").value = address.phone || "";
+      $("buyerAddressLine1").value = address.address_line1 || "";
+      $("buyerAddressLine2").value = address.address_line2 || "";
+      $("buyerAddressCity").value = address.city || "";
+      $("buyerAddressProvince").value = address.province || "";
+      $("buyerAddressPostal").value = address.postal_code || "";
+      $("buyerAddressInstructions").value = address.delivery_instructions || "";
+      $("buyerAddressDefault").checked = Boolean(address.is_default);
+    } else {
+      $("buyerAddressDefault").checked = addresses.length === 0;
+      $("buyerRecipient").value = $("buyerFullName").value.trim();
+      $("buyerAddressPhone").value = $("buyerPhone").value.trim();
+    }
+    $("buyerAddressForm").scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+
+  async function saveAddress(event) {
+    event.preventDefault();
+    if (!currentUser) return;
+    const button = $("buyerAddressSave");
+    button.disabled = true;
+    message($("buyerAddressMessage"), "Saving address…");
+    const id = $("buyerAddressId").value;
+    const isDefault = $("buyerAddressDefault").checked;
+    const record = {
+      user_id: currentUser.id,
+      label: $("buyerAddressLabel").value.trim(),
+      recipient_name: $("buyerRecipient").value.trim(),
+      phone: $("buyerAddressPhone").value.trim(),
+      address_line1: $("buyerAddressLine1").value.trim(),
+      address_line2: $("buyerAddressLine2").value.trim() || null,
+      city: $("buyerAddressCity").value.trim(),
+      province: $("buyerAddressProvince").value.trim() || null,
+      postal_code: $("buyerAddressPostal").value.trim() || null,
+      country_code: "ZM",
+      delivery_instructions: $("buyerAddressInstructions").value.trim() || null,
+      is_default: isDefault
+    };
+    if (isDefault) {
+      const { error: clearError } = await supabase.from("buyer_addresses")
+        .update({ is_default: false }).eq("user_id", currentUser.id).eq("is_default", true);
+      if (clearError) {
+        button.disabled = false;
+        message($("buyerAddressMessage"), "We couldn't update your default address. Please try again.", true);
+        return;
+      }
+    }
+    const result = id
+      ? await supabase.from("buyer_addresses").update(record).eq("id", id).eq("user_id", currentUser.id)
+      : await supabase.from("buyer_addresses").insert(record);
+    button.disabled = false;
+    if (result.error) {
+      console.error("Address save failed:", result.error);
+      message($("buyerAddressMessage"), "The address could not be saved. Please review the details and try again.", true);
+      return;
+    }
+    $("buyerAddressForm").hidden = true;
+    resetAddressForm();
+    await loadAddresses();
+  }
+
+  async function setDefaultAddress(id) {
+    if (!currentUser) return;
+    const { error: clearError } = await supabase.from("buyer_addresses")
+      .update({ is_default: false }).eq("user_id", currentUser.id).eq("is_default", true);
+    if (clearError) {
+      console.error("Default address reset failed:", clearError);
+      return;
+    }
+    const { error } = await supabase.from("buyer_addresses")
+      .update({ is_default: true }).eq("id", id).eq("user_id", currentUser.id);
+    if (error) console.error("Default address update failed:", error);
+    await loadAddresses();
+  }
+
+  async function deleteAddress(id) {
+    if (!currentUser || !window.confirm("Delete this delivery address?")) return;
+    const { error } = await supabase.from("buyer_addresses")
+      .delete().eq("id", id).eq("user_id", currentUser.id);
+    if (error) {
+      console.error("Address delete failed:", error);
+      message($("buyerAddressMessage"), "The address could not be deleted. Please try again.", true);
+      return;
+    }
+    await loadAddresses();
+  }
+
   async function loadSellerStatus() {
     if (!currentUser) return false;
     const { data, error } = await supabase.from("sellers")
-      .select("business_name, city, status, applied_at, reviewed_at")
-      .eq("user_id", currentUser.id).maybeSingle();
+      .select("business_name, city, status").eq("user_id", currentUser.id).maybeSingle();
     if (error) {
       console.error("Could not load seller status:", error);
-      sellerStatusPanel.hidden = true;
+      $("buyerSellerStatus").hidden = true;
+      $("buyerApplySeller").hidden = false;
       return false;
     }
     if (!data) {
-      sellerStatusPanel.hidden = true;
+      $("buyerSellerStatus").hidden = true;
+      $("buyerApplySeller").hidden = false;
       return false;
     }
-    authPanel.hidden = true;
-
-    sellerStatusPanel.hidden = false;
-    $("sellerStatusName").textContent = data.business_name || "Your shop";
-    $("sellerStatusCity").textContent = data.city || "Not supplied";
-    $("sellerStatusValue").textContent = data.status || "unknown";
-    const states = {
-      pending: ["Application under review", "Your application has been received. Your shop is not live yet."],
-      approved: ["Your seller application is approved", "Your application has been approved. Seller dashboard and product listing tools are the next stage; your shop is not publicly live yet."],
-      rejected: ["Application not approved", "Please contact Vosivosi support for further guidance."],
-      suspended: ["Seller account suspended", "Please contact Vosivosi support."]
+    $("buyerSellerStatus").hidden = false;
+    $("buyerApplySeller").hidden = true;
+    const statusText = {
+      pending: "Application under review. Your shop is not live yet.",
+      approved: "Your seller application is approved.",
+      rejected: "Your application was not approved. Contact VOSIVOSI support for guidance.",
+      suspended: "Your seller account is suspended. Contact VOSIVOSI support."
     };
-    const state = states[data.status] || ["Seller account status", "Your application status is being reviewed."];
-    $("sellerStatusTitle").textContent = state[0];
+    $("buyerSellerSummary").textContent = (data.business_name || "Your shop") + " · " +
+      (data.city || "Zambia") + " · " + (statusText[data.status] || "Status: " + data.status);
     $("sellerDashboardLink").hidden = data.status !== "approved";
-    $("sellerStatusIntro").textContent = state[1];
-    $("sellerStatusDetail").textContent = data.reviewed_at
-      ? "Last reviewed: " + new Date(data.reviewed_at).toLocaleString()
-      : "Submitted: " + new Date(data.applied_at).toLocaleString();
     return true;
   }
 
-  async function refreshAccount() {
-    const { data } = await supabase.auth.getSession();
-    currentUser = data.session?.user || null;
-
-    const accountBtn = $("accountBtn");
-    $("signOutBtn").hidden = !currentUser;
-    if (currentUser) {
-      accountBtn.replaceChildren(
-        document.createTextNode("Hello, there"),
-        Object.assign(document.createElement("b"), { textContent: "Account & Orders" })
-      );
-    } else {
-      accountBtn.replaceChildren(
-        document.createTextNode("Hello, Sign in"),
-        Object.assign(document.createElement("b"), { textContent: "Account & Orders" })
-      );
-    }
+  async function showBuyerDashboard() {
+    if (!currentUser) return;
+    authPanel.hidden = true;
+    $("sellerStatusPanel").hidden = true;
+    buyerAccountPanel.hidden = false;
+    setAccountTab("profile");
+    await Promise.all([loadBuyerProfile(), loadAddresses(), loadSellerStatus()]);
   }
 
   $("accountBtn").addEventListener("click", async () => {
     await refreshAccount();
     if (currentUser) {
-      if (!(await loadSellerStatus())) {
-        authPanel.hidden = false;
-
-        sellerStatusPanel.hidden = true;
-        message(authMessage, "Your account is active.");
-      }
+      await showBuyerDashboard();
     } else {
+      buyerAccountPanel.hidden = true;
       authPanel.hidden = false;
-
       setAuthMode("signin");
     }
     openDialog(accountDialog);
@@ -133,68 +358,63 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
     const submit = $("authSubmit");
     submit.disabled = true;
     message(authMessage, mode === "signin" ? "Signing in…" : "Creating your account…");
-
     const result = mode === "signin"
       ? await supabase.auth.signInWithPassword({ email, password })
       : await supabase.auth.signUp({ email, password });
-
     submit.disabled = false;
-
     if (result.error) {
       message(authMessage, result.error.message, true);
       return;
     }
-
     if (mode === "signup" && !result.data.session) {
       message(authMessage, "Account created. Check your email to confirm your address, then sign in.");
       return;
     }
-
     await refreshAccount();
-    if (!(await loadSellerStatus())) {
-      authPanel.hidden = false;
-
-      sellerStatusPanel.hidden = true;
-      message(authMessage, "You're signed in. You can now submit a seller application.");
-    }
+    if (currentUser) await showBuyerDashboard();
   });
 
-  $("signOutBtn").addEventListener("click", async () => {
+  $("buyerProfileForm").addEventListener("submit", saveBuyerProfile);
+  document.querySelectorAll("[data-account-tab]").forEach(button => {
+    button.addEventListener("click", () => setAccountTab(button.dataset.accountTab));
+  });
+  $("addBuyerAddress").addEventListener("click", () => openAddressForm());
+  $("buyerAddressForm").addEventListener("submit", saveAddress);
+  $("buyerAddressCancel").addEventListener("click", () => {
+    $("buyerAddressForm").hidden = true;
+    resetAddressForm();
+  });
+
+  async function signOut() {
     const { error } = await supabase.auth.signOut();
     if (error) {
-      message(authMessage, error.message, true);
+      message(authMessage, "We couldn't sign you out. Please try again.", true);
       return;
     }
     currentUser = null;
-
+    addresses = [];
     await refreshAccount();
-    authPanel.hidden = false;
-
-    setAuthMode("signin");
-    message(authMessage, "You have signed out.");
-  });
-
-  $("sellerStatusRefresh").addEventListener("click", loadSellerStatus);
-  $("sellerStatusSignOut").addEventListener("click", async () => {
-    const { error } = await supabase.auth.signOut();
-    if (error) {
-      $("sellerStatusDetail").textContent = error.message;
-      return;
-    }
-    currentUser = null;
-    await refreshAccount();
-    sellerStatusPanel.hidden = true;
+    buyerAccountPanel.hidden = true;
     authPanel.hidden = false;
     setAuthMode("signin");
     message(authMessage, "You have signed out.");
+  }
+  $("signOutBtn").addEventListener("click", signOut);
+
+  $("buyerApplySeller").addEventListener("click", async () => {
+    await refreshAccount();
+    if (!currentUser) return;
+    if (await loadSellerStatus()) return;
+    $("sellerEmail").value = currentUser.email || "";
+    openDialog(sellerDialog);
   });
 
   $("sellerApplyBtn").addEventListener("click", async () => {
     await refreshAccount();
     if (!currentUser) {
-      setAuthMode("signin");
+      buyerAccountPanel.hidden = true;
       authPanel.hidden = false;
-
+      setAuthMode("signin");
       openDialog(accountDialog);
       message(authMessage, "Sign in or create an account before applying to sell.");
       return;
@@ -219,20 +439,14 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
       message(sellerMessage, "Your session has expired. Sign in again.", true);
       return;
     }
-
     const submit = $("sellerForm").querySelector('button[type="submit"]');
     submit.disabled = true;
     message(sellerMessage, "Submitting your application…");
-
     const name = $("sellerName").value.trim();
-    const slugBase = name.toLowerCase()
-      .normalize("NFKD")
-      .replace(/[\u0300-\u036f]/g, "")
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-|-$/g, "")
-      .slice(0, 55) || "seller";
+    const slugBase = name.toLowerCase().normalize("NFKD")
+      .replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-|-$/g, "").slice(0, 55) || "seller";
     const slug = slugBase + "-" + crypto.randomUUID().slice(0, 8);
-
     const { error } = await supabase.from("sellers").insert({
       user_id: currentUser.id,
       business_name: name,
@@ -243,9 +457,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
       city: $("sellerCity").value.trim(),
       description: $("sellerDescription").value.trim() || null
     });
-
     submit.disabled = false;
-
     if (error) {
       const text = error.code === "23505"
         ? "An application already exists for this account. Sign in to check its status."
@@ -253,16 +465,17 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
       message(sellerMessage, text, true);
       return;
     }
-
     message(sellerMessage, "Application received. It is pending review; your shop is not live yet.");
     $("sellerForm").reset();
     $("sellerNameLabel").textContent = "Your name";
+    closeDialog("sellerDialog");
+    await showBuyerDashboard();
+    openDialog(accountDialog);
   });
 
   document.querySelectorAll("[data-close]").forEach(button => {
     button.addEventListener("click", () => closeDialog(button.dataset.close));
   });
-
   [accountDialog, sellerDialog].forEach(dialog => {
     dialog.addEventListener("click", event => {
       if (event.target === dialog) dialog.close();
@@ -271,7 +484,11 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
   supabase.auth.onAuthStateChange((_event, session) => {
     currentUser = session?.user || null;
-    refreshAccount();
+    const accountBtn = $("accountBtn");
+    accountBtn.replaceChildren(
+      document.createTextNode(currentUser ? "Hello, there" : "Hello, Sign in"),
+      Object.assign(document.createElement("b"), { textContent: "Account & Orders" })
+    );
   });
 
   refreshAccount();

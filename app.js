@@ -12,7 +12,6 @@
     VOSI_CONFIG.currency + Number(amount || 0).toLocaleString("en-US");
 
   const CART_KEY = "vosivosi_cart_v1";
-  const FREE_DELIVERY_THRESHOLD = VOSI_CONFIG.freeDeliveryThreshold;
 
   let cat = "All";
   let query = "";
@@ -325,10 +324,6 @@
         price.appendChild(make("s", "", K(product.old)));
       }
 
-      const deliveryMessage =
-        "Free delivery in Lusaka on orders over " +
-        K(FREE_DELIVERY_THRESHOLD);
-
       const add = make("button", "add", "Add to cart");
       add.type = "button";
       add.addEventListener("click", () => addCart(product.id));
@@ -340,7 +335,7 @@
           ? "Demonstration listing"
           : ""),
         price,
-        make("div", "ship", deliveryMessage),
+        make("div", "ship", "Delivery details confirmed before checkout."),
         add
       );
 
@@ -429,17 +424,7 @@
     $("count").textContent = count;
     $("total").textContent = K(total);
 
-    const delivery = make(
-      "p",
-      "vendor",
-      total > FREE_DELIVERY_THRESHOLD
-        ? "Your order qualifies for free delivery in Lusaka."
-        : "Free Lusaka delivery applies to orders over " +
-          K(FREE_DELIVERY_THRESHOLD) + "."
-    );
-
-    delivery.style.marginTop = "8px";
-    box.appendChild(delivery);
+    box.appendChild(make("p", "vendor", "Delivery options will be confirmed before checkout."));
   }
 
   function toggleCart(open) {
@@ -454,20 +439,16 @@
     const oldWrap = document.querySelector(".topstrip .wrap");
 
     const messages = [
-      "Free delivery in Lusaka on orders over K500",
       "Discover products from Zambian sellers",
+      "Explore more across Zambia",
       "VOSIVOSI — Zambia's everything marketplace"
     ];
 
     if (track) {
       track.replaceChildren();
 
-      [0, 1].forEach(() => {
-        messages.forEach(message => {
-          const item = make("span", "", "  •  " + message + "  ");
-          item.setAttribute("aria-hidden", "true");
-          track.appendChild(item);
-        });
+      messages.forEach(message => {
+        track.appendChild(make("span", "", "  •  " + message + "  "));
       });
 
       return;
@@ -478,12 +459,10 @@
 
       const movingTrack = make("div", "marquee-track");
 
-      [0, 1].forEach(() => {
-        messages.forEach(message => {
-          movingTrack.appendChild(
-            make("span", "", "  •  " + message + "  ")
-          );
-        });
+      messages.forEach(message => {
+        movingTrack.appendChild(
+          make("span", "", "  •  " + message + "  ")
+        );
       });
 
       oldWrap.replaceChildren(movingTrack);
@@ -537,7 +516,7 @@
   async function loadLiveProducts() {
     try {
       const endpoint = VOSI_CONFIG.supabaseUrl.replace(/\/$/, "") +
-        "/rest/v1/products?select=id,name,description,price,image_urls,stock_quantity,status,owner_type,categories!products_category_id_fkey(name)&status=eq.active&stock_quantity=gt.0&order=created_at.desc";
+        "/rest/v1/products?select=id,seller_id,name,description,price,image_urls,stock_quantity,status,owner_type,categories!products_category_id_fkey(name)&status=eq.active&stock_quantity=gt.0&order=created_at.desc";
       const response = await fetch(endpoint, {
         headers: {
           apikey: VOSI_CONFIG.supabasePublishableKey
@@ -545,11 +524,31 @@
       });
       if (!response.ok) throw new Error("Catalogue request failed (" + response.status + ")");
       const rows = await response.json();
+      const sellerDirectoryResponse = await fetch(
+        VOSI_CONFIG.supabaseUrl.replace(/\/$/, "") +
+          "/rest/v1/sellers?select=id,business_name,slug",
+        {
+          headers: {
+            apikey: VOSI_CONFIG.supabasePublishableKey
+          }
+        }
+      );
+      let sellerDirectory = [];
+      if (sellerDirectoryResponse.ok) {
+        sellerDirectory = await sellerDirectoryResponse.json();
+      } else {
+        console.warn("Public seller names are temporarily unavailable:", sellerDirectoryResponse.status);
+      }
+      const sellerNames = new Map(
+        sellerDirectory.map(seller => [seller.id, seller.business_name])
+      );
       const live = rows.map(row => ({
         id: row.id,
         t: row.name,
         d: row.description || "",
-        v: row.owner_type === "platform" ? "VOSIVOSI Official Store" : "VOSIVOSI seller",
+        v: row.owner_type === "platform"
+          ? "VOSIVOSI Official Store"
+          : sellerNames.get(row.seller_id) || "Verified VOSIVOSI seller",
         p: Number(row.price),
         c: row.categories?.name || "Other",
         img: row.image_urls?.[0] || "",
