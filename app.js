@@ -447,12 +447,8 @@
     if (track) {
       track.replaceChildren();
 
-      [0, 1].forEach(() => {
-        messages.forEach(message => {
-          const item = make("span", "", "  •  " + message + "  ");
-          item.setAttribute("aria-hidden", "true");
-          track.appendChild(item);
-        });
+      messages.forEach(message => {
+        track.appendChild(make("span", "", "  •  " + message + "  "));
       });
 
       return;
@@ -463,12 +459,10 @@
 
       const movingTrack = make("div", "marquee-track");
 
-      [0, 1].forEach(() => {
-        messages.forEach(message => {
-          movingTrack.appendChild(
-            make("span", "", "  •  " + message + "  ")
-          );
-        });
+      messages.forEach(message => {
+        movingTrack.appendChild(
+          make("span", "", "  •  " + message + "  ")
+        );
       });
 
       oldWrap.replaceChildren(movingTrack);
