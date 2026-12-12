@@ -57,7 +57,6 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
     if (error) console.error("Could not refresh account session:", error);
     currentUser = data?.session?.user || null;
     const accountBtn = $("accountBtn");
-    $("signOutBtn").hidden = !currentUser;
     accountBtn.replaceChildren(
       document.createTextNode(currentUser ? "Hello, there" : "Hello, Sign in"),
       Object.assign(document.createElement("b"), { textContent: "Account & Orders" })
