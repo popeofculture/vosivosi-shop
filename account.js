@@ -9,6 +9,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
   const sellerDialog = $("sellerDialog");
   const authPanel = $("authPanel");
   const adminPanel = $("adminPanel");
+  const sellerStatusPanel = $("sellerStatusPanel");
   const authMessage = $("authMessage");
   const sellerMessage = $("sellerMessage");
   let mode = "signin";
@@ -69,6 +70,42 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
     authPanel.hidden = true;
     adminPanel.hidden = false;
     renderAdminSellers(data || []);
+    return true;
+  }
+
+
+  async function loadSellerStatus() {
+    if (!currentUser) return false;
+    const { data, error } = await supabase.from("sellers")
+      .select("business_name, city, status, applied_at, reviewed_at")
+      .eq("user_id", currentUser.id).maybeSingle();
+    if (error) {
+      console.error("Could not load seller status:", error);
+      sellerStatusPanel.hidden = true;
+      return false;
+    }
+    if (!data) {
+      sellerStatusPanel.hidden = true;
+      return false;
+    }
+    authPanel.hidden = true;
+    adminPanel.hidden = true;
+    sellerStatusPanel.hidden = false;
+    $("sellerStatusName").textContent = data.business_name || "Your shop";
+    $("sellerStatusCity").textContent = data.city || "Not supplied";
+    $("sellerStatusValue").textContent = data.status || "unknown";
+    const states = {
+      pending: ["Application under review", "Your application has been received. Your shop is not live yet."],
+      approved: ["Your seller application is approved", "Your application has been approved. Seller dashboard and product listing tools are the next stage; your shop is not publicly live yet."],
+      rejected: ["Application not approved", "Please contact Vosivosi support for further guidance."],
+      suspended: ["Seller account suspended", "Please contact Vosivosi support."]
+    };
+    const state = states[data.status] || ["Seller account status", "Your application status is being reviewed."];
+    $("sellerStatusTitle").textContent = state[0];
+    $("sellerStatusIntro").textContent = state[1];
+    $("sellerStatusDetail").textContent = data.reviewed_at
+      ? "Last reviewed: " + new Date(data.reviewed_at).toLocaleString()
+      : "Submitted: " + new Date(data.applied_at).toLocaleString();
     return true;
   }
 
@@ -162,9 +199,10 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
     await refreshAccount();
     if (currentUser) {
       const isAdmin = await loadAdminPanel();
-      if (!isAdmin) {
+      if (!isAdmin && !(await loadSellerStatus())) {
         authPanel.hidden = false;
         adminPanel.hidden = true;
+        sellerStatusPanel.hidden = true;
         message(authMessage, "Signed in as " + currentUser.email + ". Your account is active.");
       }
     } else {
@@ -205,9 +243,10 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
     await refreshAccount();
     const isAdmin = await loadAdminPanel();
-    if (!isAdmin) {
+    if (!isAdmin && !(await loadSellerStatus())) {
       authPanel.hidden = false;
       adminPanel.hidden = true;
+      sellerStatusPanel.hidden = true;
       message(authMessage, "You're signed in. You can now submit a seller application.");
     }
   });
@@ -239,6 +278,20 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
   });
 
   $("adminRefresh").addEventListener("click", loadAdminPanel);
+  $("sellerStatusRefresh").addEventListener("click", loadSellerStatus);
+  $("sellerStatusSignOut").addEventListener("click", async () => {
+    const { error } = await supabase.auth.signOut();
+    if (error) {
+      $("sellerStatusDetail").textContent = error.message;
+      return;
+    }
+    currentUser = null;
+    await refreshAccount();
+    sellerStatusPanel.hidden = true;
+    authPanel.hidden = false;
+    setAuthMode("signin");
+    message(authMessage, "You have signed out.");
+  });
 
   $("sellerApplyBtn").addEventListener("click", async () => {
     await refreshAccount();
@@ -248,6 +301,11 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
       adminPanel.hidden = true;
       openDialog(accountDialog);
       message(authMessage, "Sign in or create an account before applying to sell.");
+      return;
+    }
+    const isAdmin = await loadAdminPanel();
+    if (!isAdmin && await loadSellerStatus()) {
+      openDialog(accountDialog);
       return;
     }
     $("sellerEmail").value = currentUser.email || "";
