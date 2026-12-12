@@ -78,6 +78,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
     };
     const state = states[data.status] || ["Seller account status", "Your application status is being reviewed."];
     $("sellerStatusTitle").textContent = state[0];
+    $("sellerDashboardLink").hidden = data.status !== "approved";
     $("sellerStatusIntro").textContent = state[1];
     $("sellerStatusDetail").textContent = data.reviewed_at
       ? "Last reviewed: " + new Date(data.reviewed_at).toLocaleString()
