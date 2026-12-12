@@ -154,9 +154,39 @@
   <div class="items" id="items"></div>
   <div class="df">
     <div class="tot"><span>Total</span><span id="total">K0</span></div>
-    <button class="pay-btn" id="checkout">Checkout coming soon</button>
+    <button class="pay-btn" id="checkout">Continue to checkout</button>
   </div>
 </aside>
+
+<dialog class="account-dialog checkout-dialog" id="checkoutDialog" aria-labelledby="checkoutTitle">
+  <button class="dialog-close" type="button" id="checkoutClose" aria-label="Close checkout">×</button>
+  <p class="dialog-kicker">SECURE CHECKOUT</p>
+  <h2 id="checkoutTitle">Review your order</h2>
+  <p class="dialog-intro">Your product prices and stock will be checked again before the order is created.</p>
+  <form id="checkoutForm">
+    <label for="checkoutAddress">Delivery address</label>
+    <select id="checkoutAddress" required>
+      <option value="">Loading saved addresses…</option>
+    </select>
+    <div class="checkout-address-preview" id="checkoutAddressPreview">Choose a saved delivery address.</div>
+    <div class="checkout-total-row"><span>Products subtotal</span><strong id="checkoutSubtotal">K0.00</strong></div>
+    <p class="checkout-note">Delivery fee and delivery arrangements are not included yet. VOSIVOSI will confirm them before payment. No payment is collected at this stage.</p>
+    <button class="cta dialog-submit" id="checkoutSubmit" type="submit">Place order request</button>
+  </form>
+  <div id="checkoutNoAddress" class="account-empty-state" hidden>
+    <strong>No saved delivery address</strong>
+    <p>Add a Zambia delivery address to continue.</p>
+    <button class="account-small-button" id="checkoutAddAddress" type="button">Add delivery address</button>
+  </div>
+  <div id="checkoutSuccess" class="checkout-success" hidden>
+    <strong>Order request created</strong>
+    <p id="checkoutSuccessNumber"></p>
+    <p id="checkoutSuccessDetails"></p>
+    <p>No payment has been collected. Payment and delivery charges will be confirmed separately.</p>
+    <button class="cta dialog-submit" id="checkoutDone" type="button">Continue shopping</button>
+  </div>
+  <p class="form-message" id="checkoutMessage" role="status" aria-live="polite"></p>
+</dialog>
 
 <div class="toast" id="toast" role="status"></div>
 
@@ -224,8 +254,10 @@
       </form>
     </section>
     <section class="account-view" id="buyerOrdersView" hidden>
-      <h3>Your orders</h3><div class="account-empty-state"><strong>Order history is being connected.</strong>
-      <p>Your purchases and tracking will appear here once secure customer checkout and order linking are complete. No sample orders are shown.</p></div>
+      <h3>Your orders</h3>
+      <div id="buyerOrderList" class="buyer-order-list">
+        <div class="account-empty-state"><strong>No orders yet</strong><p>Your VOSIVOSI purchases and delivery updates will appear here.</p></div>
+      </div>
     </section>
   </section>
   <section id="sellerStatusPanel" hidden></section>
