@@ -89,7 +89,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
     list.append(loading);
 
     const { data, error } = await supabase.from("orders")
-      .select("id,order_number,amount,currency,status,payment_status,delivery_fee,delivery_quote_status,created_at,order_items(product_name,quantity,unit_price,line_total)")
+      .select("id,order_number,amount,currency,status,payment_status,delivery_fee,delivery_quote_status,created_at,order_items(product_name,quantity,unit_price,line_total),seller_orders(order_number,status,payment_status,tracking_reference,updated_at,seller_order_items(product_name,quantity)),platform_order_fulfilments(order_number,status,payment_status,tracking_reference,updated_at)")
       .order("created_at", { ascending: false }).limit(25);
     list.replaceChildren();
     if (error) {
@@ -154,6 +154,32 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
         delivery.textContent = "Delivery fee and arrangements are still to be confirmed. No payment has been collected.";
       }
       card.append(heading, status, lines, total, delivery);
+
+      const fulfilments = [
+        ...(order.seller_orders || []).map(item => ({ ...item, kind: "Seller" })),
+        ...(order.platform_order_fulfilments || []).map(item => ({ ...item, kind: "VOSIVOSI" }))
+      ];
+      if (fulfilments.length) {
+        const fulfilmentHeading = document.createElement("strong");
+        fulfilmentHeading.className = "buyer-order-total";
+        fulfilmentHeading.textContent = "Fulfilment updates";
+        const fulfilmentList = document.createElement("ul");
+        fulfilmentList.className = "buyer-order-lines";
+        fulfilments.forEach(item => {
+          const line = document.createElement("li");
+          line.textContent = item.kind + " · " + item.order_number + " · " +
+            item.status.replaceAll("_", " ") + " · payment " + item.payment_status +
+            (item.tracking_reference ? " · Tracking: " + item.tracking_reference : "");
+          fulfilmentList.append(line);
+          (item.seller_order_items || []).forEach(product => {
+            const detail = document.createElement("li");
+            detail.textContent = "  " + product.product_name + " × " + product.quantity;
+            fulfilmentList.append(detail);
+          });
+        });
+        card.append(fulfilmentHeading, fulfilmentList);
+      }
+
       if (order.delivery_quote_status === "quoted" && order.payment_status === "unpaid") {
         const accept = document.createElement("button");
         accept.type = "button";
