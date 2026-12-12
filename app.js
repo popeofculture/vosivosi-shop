@@ -189,7 +189,7 @@
       dialog.close();
     });
 
-    dialog.append(close, title, vendor, price, category, note, add);
+    dialog.append(close, title, vendor, price, category, description, add);
 
     if (!dialog.open) dialog.showModal();
   }
@@ -464,7 +464,7 @@
   async function loadLiveProducts() {
     try {
       const endpoint = VOSI_CONFIG.supabaseUrl.replace(/\/$/, "") +
-        "/rest/v1/products?select=id,name,description,price,image_urls,stock_quantity,status,sellers!products_seller_id_fkey(business_name),categories!products_category_id_fkey(name)&status=eq.active&stock_quantity=gt.0&order=created_at.desc";
+        "/rest/v1/products?select=id,name,description,price,image_urls,stock_quantity,status,owner_type,sellers!products_seller_id_fkey(business_name),categories!products_category_id_fkey(name)&status=eq.active&stock_quantity=gt.0&order=created_at.desc";
       const response = await fetch(endpoint, {
         headers: {
           apikey: VOSI_CONFIG.supabasePublishableKey,
@@ -477,7 +477,7 @@
         id: row.id,
         t: row.name,
         d: row.description || "",
-        v: row.sellers?.business_name || "VOSIVOSI seller",
+        v: row.owner_type === "platform" ? "VOSIVOSI Official Store" : (row.sellers?.business_name || "VOSIVOSI seller"),
         p: Number(row.price),
         c: row.categories?.name || "Other",
         img: row.image_urls?.[0] || "",
