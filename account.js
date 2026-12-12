@@ -113,7 +113,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
         button.textContent = decision === "approved" ? "Approve seller" : "Reject";
         button.addEventListener("click", async () => {
           if (decision === "rejected" && !notes.value.trim()) {
-            message(authMessage, "Add a reason before rejecting an application.", true);
+            message($("adminMessage"), "Add a reason before rejecting an application.", true);
             return;
           }
           button.disabled = true;
@@ -123,11 +123,11 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
             p_notes: notes.value.trim() || null
           });
           if (error) {
-            message(authMessage, error.message || "The review could not be saved.", true);
+            message($("adminMessage"), error.message || "The review could not be saved.", true);
             button.disabled = false;
             return;
           }
-          message(authMessage, "Application " + decision + ". The audit event was recorded.");
+          message($("adminMessage"), "Application " + decision + ". The audit event was recorded.");
           await loadAdminPanel();
         });
         actions.appendChild(button);
@@ -143,6 +143,8 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
     currentUser = data.session?.user || null;
 
     const accountBtn = $("accountBtn");
+    $("signOutBtn").hidden = !currentUser;
+    $("adminSignOutBtn").hidden = !currentUser;
     if (currentUser) {
       accountBtn.replaceChildren(
         document.createTextNode("Hello, " + (currentUser.email || "there")),
