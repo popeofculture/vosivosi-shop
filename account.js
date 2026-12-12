@@ -25,6 +25,8 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
   const supabase = createClient(cfg.supabaseUrl, cfg.supabasePublishableKey, {
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
   });
+  // The storefront checkout shares this authenticated Supabase client/session.
+  window.VOSI_SUPABASE = supabase;
 
   function message(target, text, isError = false) {
     if (!target) return;
@@ -73,7 +75,91 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
     $("buyerProfileView").hidden = tab !== "profile";
     $("buyerAddressesView").hidden = tab !== "addresses";
     $("buyerOrdersView").hidden = tab !== "orders";
+    if (tab === "orders") loadBuyerOrders();
   }
+
+  async function loadBuyerOrders() {
+    if (!currentUser) return;
+    const list = $("buyerOrderList");
+    if (!list) return;
+    list.replaceChildren();
+    const loading = document.createElement("p");
+    loading.className = "account-empty-state";
+    loading.textContent = "Loading your orders…";
+    list.append(loading);
+
+    const { data, error } = await supabase.from("orders")
+      .select("id,order_number,amount,currency,status,payment_status,delivery_fee,delivery_quote_status,created_at,order_items(product_name,quantity,unit_price,line_total)")
+      .order("created_at", { ascending: false }).limit(25);
+    list.replaceChildren();
+    if (error) {
+      console.error("Buyer order history failed:", error);
+      const failure = document.createElement("div");
+      failure.className = "account-empty-state";
+      failure.textContent = "Your orders could not be loaded. Please try again.";
+      list.append(failure);
+      return;
+    }
+    if (!data?.length) {
+      const empty = document.createElement("div");
+      empty.className = "account-empty-state";
+      const heading = document.createElement("strong");
+      heading.textContent = "No orders yet";
+      const copy = document.createElement("p");
+      copy.textContent = "Your VOSIVOSI purchases and delivery updates will appear here.";
+      empty.append(heading, copy);
+      list.append(empty);
+      return;
+    }
+
+    const money = value => "K" + Number(value || 0).toLocaleString("en-ZM", {
+      minimumFractionDigits: 2, maximumFractionDigits: 2
+    });
+    data.forEach(order => {
+      const card = document.createElement("article");
+      card.className = "buyer-order-card";
+      const heading = document.createElement("div");
+      heading.className = "buyer-order-heading";
+      const number = document.createElement("strong");
+      number.textContent = order.order_number;
+      const date = document.createElement("span");
+      date.textContent = new Date(order.created_at).toLocaleDateString();
+      heading.append(number, date);
+
+      const status = document.createElement("p");
+      status.className = "buyer-order-status";
+      status.textContent = "Order: " + order.status.replaceAll("_", " ") +
+        " · Payment: " + order.payment_status.replaceAll("_", " ");
+      const lines = document.createElement("ul");
+      lines.className = "buyer-order-lines";
+      (order.order_items || []).forEach(item => {
+        const line = document.createElement("li");
+        line.textContent = item.product_name + " × " + item.quantity +
+          " · " + money(item.line_total);
+        lines.append(line);
+      });
+      const total = document.createElement("strong");
+      total.className = "buyer-order-total";
+      total.textContent = "Items subtotal: " + money(order.amount);
+      const delivery = document.createElement("p");
+      delivery.className = "buyer-order-delivery";
+      delivery.textContent = order.delivery_quote_status === "accepted"
+        ? "Delivery fee: " + money(order.delivery_fee)
+        : "Delivery fee and arrangements are still to be confirmed. No payment has been collected.";
+      card.append(heading, status, lines, total, delivery);
+      list.append(card);
+    });
+  }
+
+  window.VOSI_OPEN_ADD_ADDRESS = async function () {
+    await refreshAccount();
+    if (!currentUser) return false;
+    await showBuyerDashboard();
+    setAccountTab("addresses");
+    openDialog(accountDialog);
+    openAddressForm();
+    return true;
+  };
 
   async function loadBuyerProfile() {
     if (!currentUser) return;
