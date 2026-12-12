@@ -129,64 +129,141 @@
 
   /* Product details */
 
+
   function showProduct(product) {
     let dialog = $("productDialog");
-
     if (!dialog) {
       dialog = make("dialog");
       dialog.id = "productDialog";
-
       Object.assign(dialog.style, {
-        width: "min(440px, 92vw)",
-        maxHeight: "85vh",
-        margin: "auto",
-        padding: "22px",
-        border: "1px solid #DFE7E1",
-        borderRadius: "14px",
-        color: "#17251F"
+        width: "min(680px, 94vw)", maxHeight: "90vh", margin: "auto",
+        padding: "clamp(14px, 3vw, 24px)", border: "1px solid #DFE7E1",
+        borderRadius: "16px", color: "#17251F", overflowY: "auto"
       });
-
       dialog.addEventListener("click", event => {
         if (event.target === dialog) dialog.close();
       });
-
       document.body.appendChild(dialog);
     }
-
     dialog.replaceChildren();
 
     const close = make("button", "", "×");
     close.type = "button";
     close.setAttribute("aria-label", "Close product details");
-    Object.assign(close.style, {
-      float: "right",
-      border: "0",
-      background: "transparent",
-      fontSize: "26px",
-      cursor: "pointer"
-    });
+    Object.assign(close.style, {float:"right",border:"0",background:"transparent",fontSize:"28px",cursor:"pointer"});
     close.addEventListener("click", () => dialog.close());
 
     const title = make("h2", "", product.t);
-    title.style.margin = "14px 0";
+    title.style.margin = "12px 42px 14px 0";
+    const images = Array.isArray(product.images) && product.images.length ? product.images : (product.img ? [product.img] : []);
+    const gallery = make("section", "product-gallery");
+    gallery.setAttribute("aria-label", "Product photos");
+    let activeImage = 0;
+
+    const stage = make("div", "product-gallery-stage");
+    const mainImage = document.createElement("img");
+    mainImage.alt = product.t + " — product photo 1";
+    mainImage.decoding = "async";
+    Object.assign(mainImage.style, {
+      display:"block",width:"100%",height:"min(48vh, 390px)",objectFit:"contain",
+      background:"#F7F9F7",borderRadius:"12px",cursor:"zoom-in"
+    });
+    const counter = make("span", "product-gallery-counter");
+    const previous = make("button", "product-gallery-arrow product-gallery-prev", "‹");
+    const next = make("button", "product-gallery-arrow product-gallery-next", "›");
+    previous.type = next.type = "button";
+    previous.setAttribute("aria-label", "Previous product photo");
+    next.setAttribute("aria-label", "Next product photo");
+    const thumbnails = make("div", "product-gallery-thumbnails");
+    const thumbButtons = [];
+
+    function selectImage(index) {
+      if (!images.length) return;
+      activeImage = (index + images.length) % images.length;
+      mainImage.src = images[activeImage];
+      mainImage.alt = product.t + " — product photo " + (activeImage + 1);
+      counter.textContent = (activeImage + 1) + " / " + images.length;
+      thumbButtons.forEach((button, i) => {
+        const selected = i === activeImage;
+        button.setAttribute("aria-pressed", selected ? "true" : "false");
+        button.style.borderColor = selected ? "#183D32" : "#D7E1DA";
+        button.style.boxShadow = selected ? "0 0 0 2px #183D32" : "none";
+      });
+      previous.hidden = next.hidden = counter.hidden = images.length < 2;
+    }
+
+    function openImageViewer() {
+      if (!images.length) return;
+      let viewer = $("imageViewer");
+      if (!viewer) {
+        viewer = make("dialog");
+        viewer.id = "imageViewer";
+        Object.assign(viewer.style, {
+          width:"min(96vw, 1100px)",maxWidth:"96vw",maxHeight:"96vh",
+          margin:"auto",padding:"12px",border:"0",borderRadius:"14px",
+          background:"#101713",color:"#fff"
+        });
+        viewer.addEventListener("click", event => {
+          if (event.target === viewer) viewer.close();
+        });
+        document.body.appendChild(viewer);
+      }
+      viewer.replaceChildren();
+      const viewerClose = make("button", "", "Close ×");
+      viewerClose.type = "button";
+      Object.assign(viewerClose.style, {
+        display:"block",margin:"0 0 10px auto",padding:"9px 13px",
+        border:"1px solid #68756D",borderRadius:"8px",background:"#26352D",
+        color:"#fff",fontWeight:"700"
+      });
+      viewerClose.addEventListener("click", () => viewer.close());
+      const large = document.createElement("img");
+      large.src = images[activeImage];
+      large.alt = product.t + " — enlarged photo " + (activeImage + 1);
+      Object.assign(large.style, {
+        display:"block",width:"100%",maxHeight:"82vh",objectFit:"contain",borderRadius:"8px"
+      });
+      viewer.append(viewerClose, large);
+      if (!viewer.open) viewer.showModal();
+    }
+
+    if (images.length) {
+      images.forEach((src, index) => {
+        const thumb = make("button", "product-gallery-thumb");
+        thumb.type = "button";
+        thumb.setAttribute("aria-label", "View product photo " + (index + 1));
+        const thumbImage = document.createElement("img");
+        thumbImage.src = src;
+        thumbImage.alt = "";
+        thumbImage.loading = "lazy";
+        Object.assign(thumbImage.style, {width:"100%",height:"100%",objectFit:"cover",borderRadius:"7px"});
+        thumb.appendChild(thumbImage);
+        thumb.addEventListener("click", () => selectImage(index));
+        thumbButtons.push(thumb);
+        thumbnails.appendChild(thumb);
+      });
+      mainImage.addEventListener("click", openImageViewer);
+      mainImage.addEventListener("error", () => { mainImage.alt = "This product photo could not be loaded."; }, {once:true});
+      previous.addEventListener("click", () => selectImage(activeImage - 1));
+      next.addEventListener("click", () => selectImage(activeImage + 1));
+      stage.append(mainImage, previous, next, counter);
+      gallery.append(stage, thumbnails);
+      selectImage(0);
+    } else {
+      gallery.appendChild(make("div", "product-gallery-empty", "No product photos are available."));
+    }
 
     const vendor = make("p", "vendor", "Seller: " + product.v);
     const price = make("h3", "price", K(product.p));
     const category = make("p", "vendor", "Category: " + product.c);
     const description = make("p", "vendor", product.d || "Product details will be provided by the seller.");
     description.style.margin = "14px 0";
-    description.style.lineHeight = "1.5";
-
+    description.style.lineHeight = "1.55";
     const add = make("button", "add", "Add to cart");
     add.type = "button";
     add.style.width = "100%";
-    add.addEventListener("click", () => {
-      addCart(product.id);
-      dialog.close();
-    });
-
-    dialog.append(close, title, vendor, price, category, description, add);
-
+    add.addEventListener("click", () => { addCart(product.id); dialog.close(); });
+    dialog.append(close, title, gallery, vendor, price, category, description, add);
     if (!dialog.open) dialog.showModal();
   }
 
@@ -476,6 +553,14 @@
         p: Number(row.price),
         c: row.categories?.name || "Other",
         img: row.image_urls?.[0] || "",
+        images: (Array.isArray(row.image_urls) ? row.image_urls : []).filter(value => {
+          try {
+            const imageUrl = new URL(value);
+            const storageUrl = new URL(VOSI_CONFIG.supabaseUrl);
+            return imageUrl.protocol === "https:" && imageUrl.origin === storageUrl.origin &&
+              imageUrl.pathname.startsWith("/storage/v1/object/public/product-images/");
+          } catch { return false; }
+        }).slice(0, 8),
         s: Number(row.stock_quantity),
         demo: false
       }));
