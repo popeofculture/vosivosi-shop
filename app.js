@@ -532,7 +532,7 @@
       const rows = await response.json();
       const sellerDirectoryResponse = await fetch(
         VOSI_CONFIG.supabaseUrl.replace(/\/$/, "") +
-          "/rest/v1/vosivosi_public_seller_directory?select=seller_id,shop_name,shop_slug",
+          "/rest/v1/sellers?select=id,business_name,slug&status=eq.approved",
         {
           headers: {
             apikey: VOSI_CONFIG.supabasePublishableKey
@@ -546,7 +546,7 @@
         console.warn("Public seller names are temporarily unavailable:", sellerDirectoryResponse.status);
       }
       const sellerNames = new Map(
-        sellerDirectory.map(seller => [seller.seller_id, seller.shop_name])
+        sellerDirectory.map(seller => [seller.id, seller.business_name])
       );
       const live = rows.map(row => ({
         id: row.id,
