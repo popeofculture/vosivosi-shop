@@ -1073,3 +1073,43 @@ footer li {
   .product-gallery-arrow { width:36px; height:36px; font-size:25px; }
   .product-gallery-thumb { flex-basis:60px; width:60px; height:60px; }
 }
+
+
+/* Buyer account workspace */
+.account-dialog { overflow-y:auto; }
+.account-tabs { display:flex; gap:6px; margin:0 0 18px; padding:4px; border-radius:10px; background:#F0F4F1; }
+.account-tab { flex:1; min-width:0; padding:10px 7px; border:0; border-radius:7px; background:transparent; color:#456057; font:inherit; font-size:12px; font-weight:800; cursor:pointer; }
+.account-tab.is-active { background:#183D32; color:#fff; box-shadow:0 2px 7px rgba(16,43,34,.14); }
+.account-view h3 { margin:0 0 12px; color:#183D32; font-size:18px; }
+.account-view form { display:grid; gap:8px; }
+.account-section-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:14px; }
+.account-section-heading h3 { margin-bottom:3px; }
+.account-section-heading p { margin:0; color:#607168; font-size:12px; }
+.account-small-button { flex:0 0 auto; padding:9px 11px; border:1px solid #183D32; border-radius:8px; background:#183D32; color:#fff; font-size:12px; font-weight:800; }
+.buyer-address-list { display:grid; gap:10px; }
+.buyer-address-card { padding:13px; border:1px solid #DCE5DE; border-radius:11px; background:#FBFCFB; }
+.buyer-address-card p { margin:6px 0 0; color:#52665B; font-size:13px; line-height:1.45; overflow-wrap:anywhere; }
+.buyer-address-card-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.buyer-address-card-heading strong { color:#183D32; }
+.address-default-tag { padding:4px 7px; border-radius:20px; background:#E8F2EC; color:#245D42; font-size:10px; font-weight:900; }
+.buyer-address-actions { display:flex; flex-wrap:wrap; gap:12px; margin-top:12px; }
+.buyer-address-actions button { padding:0; border:0; background:transparent; color:#245D42; font-size:12px; font-weight:800; text-decoration:underline; }
+.buyer-address-actions button:last-child { color:#9D342B; }
+.address-instructions { font-style:italic; }
+.buyer-address-form { margin-top:16px; padding:14px; border:1px solid #DCE5DE; border-radius:12px; background:#F8FAF8; }
+.buyer-address-form h4 { margin:0 0 8px; color:#183D32; }
+.account-check { display:flex; align-items:center; gap:8px; font-size:13px; font-weight:700; }
+.account-check input { width:auto; }
+.account-form-actions { display:flex; gap:8px; }
+.account-form-actions button { flex:1; }
+.account-cancel-button { margin-top:12px; padding:12px; border:1px solid #CBD8D0; border-radius:8px; background:#fff; color:#183D32; font-weight:800; }
+.account-empty-state { padding:20px 15px; border:1px dashed #C8D5CC; border-radius:12px; background:#F8FAF8; color:#53665B; }
+.account-empty-state strong { color:#183D32; }
+.account-empty-state p { margin:8px 0 0; font-size:13px; line-height:1.5; }
+.account-seller-card { margin-top:18px; }
+@media(max-width:420px) {
+  .account-tabs { gap:3px; }
+  .account-tab { padding:9px 4px; font-size:11px; }
+  .account-section-heading { align-items:flex-start; }
+  .account-small-button { padding:8px; font-size:11px; }
+}
