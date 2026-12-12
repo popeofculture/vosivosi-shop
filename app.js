@@ -460,11 +460,10 @@
   async function loadLiveProducts() {
     try {
       const endpoint = VOSI_CONFIG.supabaseUrl.replace(/\/$/, "") +
-        "/rest/v1/products?select=id,name,description,price,image_urls,stock_quantity,status,owner_type,sellers!products_seller_id_fkey(business_name),categories!products_category_id_fkey(name)&status=eq.active&stock_quantity=gt.0&order=created_at.desc";
+        "/rest/v1/products?select=id,name,description,price,image_urls,stock_quantity,status,owner_type,categories!products_category_id_fkey(name)&status=eq.active&stock_quantity=gt.0&order=created_at.desc";
       const response = await fetch(endpoint, {
         headers: {
-          apikey: VOSI_CONFIG.supabasePublishableKey,
-          Authorization: "Bearer " + VOSI_CONFIG.supabasePublishableKey
+          apikey: VOSI_CONFIG.supabasePublishableKey
         }
       });
       if (!response.ok) throw new Error("Catalogue request failed (" + response.status + ")");
@@ -473,7 +472,7 @@
         id: row.id,
         t: row.name,
         d: row.description || "",
-        v: row.owner_type === "platform" ? "VOSIVOSI Official Store" : (row.sellers?.business_name || "VOSIVOSI seller"),
+        v: row.owner_type === "platform" ? "VOSIVOSI Official Store" : "VOSIVOSI seller",
         p: Number(row.price),
         c: row.categories?.name || "Other",
         img: row.image_urls?.[0] || "",
