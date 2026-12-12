@@ -94,7 +94,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
     $("signOutBtn").hidden = !currentUser;
     if (currentUser) {
       accountBtn.replaceChildren(
-        document.createTextNode("Hello, " + (currentUser.email || "there")),
+        document.createTextNode("Hello, there"),
         Object.assign(document.createElement("b"), { textContent: "Account & Orders" })
       );
     } else {
@@ -112,7 +112,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
         authPanel.hidden = false;
 
         sellerStatusPanel.hidden = true;
-        message(authMessage, "Signed in as " + currentUser.email + ". Your account is active.");
+        message(authMessage, "Your account is active.");
       }
     } else {
       authPanel.hidden = false;
