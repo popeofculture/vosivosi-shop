@@ -27,10 +27,30 @@ if(!data?.length){list.append(el("p","admin-muted","No orders match this filter.
    item.product_name+" × "+item.quantity+" · "+money(item.line_total)+" · "+item.seller_name)));
  const fulfilments=el("div","admin-meta");
  if(o.seller_fulfilments?.length){
-   o.seller_fulfilments.forEach(x=>fulfilments.append(el("p","admin-meta",
-     "Seller fulfilment "+x.order_number+" · "+x.seller_name+" · "+x.status+" · payment "+x.payment_status)));
+   o.seller_fulfilments.forEach(x=>{
+     const kind=x.fulfilment_type==="platform"?"VOSIVOSI fulfilment ":"Seller fulfilment ";
+     fulfilments.append(el("p","admin-meta",
+       kind+x.order_number+" · "+x.seller_name+" · "+x.status+" · payment "+x.payment_status));
+     if(x.fulfilment_type==="platform"&&x.payment_status==="paid"&&["confirmed","processing","shipped"].includes(x.status)){
+       const next=x.status==="confirmed"?"processing":x.status==="processing"?"shipped":"delivered";
+       const label=next==="processing"?"Start VOSIVOSI fulfilment":next==="shipped"?"Mark VOSIVOSI order dispatched":"Mark VOSIVOSI order delivered";
+       const action=el("button","admin-approve",label);action.type="button";
+       action.addEventListener("click",async()=>{
+         let tracking=null;
+         if(next==="shipped"){tracking=prompt("Enter the courier or delivery tracking reference:");if(!tracking?.trim())return;}
+         action.disabled=true;
+         const{error:fulfilmentError}=await db.rpc("vosivosi_admin_update_platform_fulfilment",{
+           p_fulfilment_id:x.id,p_new_status:next,p_tracking_reference:tracking,p_note:null
+         });
+         if(fulfilmentError){msg($("adminOrderMessage"),fulfilmentError.message,true);action.disabled=false;return;}
+         msg($("adminOrderMessage"),"VOSIVOSI fulfilment status updated.");
+         await loadOrders();
+       });
+       const actionWrap=el("div","admin-actions");actionWrap.append(action);fulfilments.append(actionWrap);
+     }
+   });
  }else{
-   fulfilments.append(el("p","admin-muted","No third-party seller fulfilment split (platform inventory order or no seller lines)."));
+   fulfilments.append(el("p","admin-muted","No seller or platform fulfilment has been generated for this order."));
  }
  card.append(title,meta,status,delivery,itemList,fulfilments);
  if(o.delivery_quote_status==="accepted"){
