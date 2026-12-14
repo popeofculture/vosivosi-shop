@@ -1,0 +1,58 @@
+name: CI — Lint, Bundle & Database/DOM Verification
+
+on:
+  push:
+    branches:
+      - main
+      - "vosivosi-**"
+      - "arena/**"
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Static Analysis, Vendor Integrity & Postgres/DOM Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Audit runtime & dev dependencies
+        run: npm audit --audit-level=moderate
+
+      - name: Rebuild pinned vendor bundle & verify no drift
+        run: |
+          npm run build:vendor
+          git diff --exit-code vendor/supabase.js
+
+      - name: Verify environment-aware config generator (Staging simulation)
+        env:
+          VERCEL_ENV: preview
+          VOSI_SUPABASE_URL: https://staging-placeholder.supabase.co
+          VOSI_SUPABASE_PUBLISHABLE_KEY: sb_publishable_staging_placeholder
+          VOSI_CHECKOUT_ENABLED: "false"
+        run: |
+          npm run build:config
+          grep -q "https://staging-placeholder.supabase.co" config.js
+          git checkout -- config.js
+
+      - name: Run ESLint
+        run: npm run lint
+
+      - name: Check formatting (Prettier)
+        run: npm run format:check
+
+      - name: Run PostgreSQL (PGlite) RLS/Migration & DOM/Unit Test Suite
+        run: npm test
