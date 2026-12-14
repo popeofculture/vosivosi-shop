@@ -74,7 +74,7 @@ test.describe("Real Browser E2E — Storefront, Seller Centre & Administration",
     );
 
     // Catalogue card renders with validated image URL and formatted ZMW price
-    await expect(page.locator("#grid .card h3")).toHaveText(
+    await expect(page.locator("#grid .card .title")).toHaveText(
       "VOSIVOSI 200W Solar Home Kit"
     );
     await expect(page.locator("#grid .card .price")).toHaveText("K3,450.00");
@@ -119,7 +119,7 @@ test.describe("Real Browser E2E — Storefront, Seller Centre & Administration",
 
     // Toggle Forgot Password flow
     await page.click("#authForgotToggle");
-    await expect(page.locator("#authSubmit")).toHaveText("Send reset link");
+    await expect(page.locator("#authSubmit")).toHaveText("Send password reset link");
     await page.fill("#authEmail", "buyer@example.zm");
     await page.click("#authSubmit");
     await expect(page.locator("#authMessage")).toContainText("password reset link");
