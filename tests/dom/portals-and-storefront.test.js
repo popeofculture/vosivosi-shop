@@ -177,4 +177,90 @@ describe("HTML Static Security, CSP Compliance & Accessibility Structure", () =>
     expect(window.document.getElementById("checkoutDialog").open).toBeFalsy();
     expect(rpcCalled).toBe(false);
   });
+
+  it("supports storefront Load more pagination (48 per page) and Escape-key cart drawer dismissal (F-17, F-18)", async () => {
+    const indexHtml = await readFile(path.join(rootDir, "index.html"), "utf8");
+    const dom = new JSDOM(indexHtml, {
+      url: "https://vosivosi.shop/",
+      runScripts: "outside-only"
+    });
+    const { window } = dom;
+
+    window.HTMLDialogElement.prototype.showModal = function () {
+      this.open = true;
+    };
+    window.HTMLDialogElement.prototype.close = function () {
+      this.open = false;
+    };
+    window.HTMLElement.prototype.scrollIntoView = function () {};
+    window.matchMedia = () => ({ matches: true });
+
+    window.VOSI_CONFIG = {
+      currency: "K",
+      currencyCode: "ZMW",
+      country: "ZM",
+      countryName: "Zambia",
+      checkoutEnabled: false,
+      supabaseUrl: "https://akbjwzkbxluaiedgfdqe.supabase.co",
+      supabasePublishableKey: "sb_publishable_test"
+    };
+    window.VOSI_CATEGORIES = [{ n: "Solar & Power", i: "☀️" }];
+    window.VOSI_PRODUCTS = [];
+
+    let fetchCount = 0;
+    window.fetch = async url => {
+      fetchCount += 1;
+      const offsetMatch = String(url).match(/offset=(\d+)/);
+      const offset = offsetMatch ? Number(offsetMatch[1]) : 0;
+      const count = offset === 0 ? 49 : 3; // 49 signals hasMoreProducts = true on page 1 (CATALOGUE_PAGE_SIZE = 48)
+      const rows = Array.from({ length: count }, (_, idx) => ({
+        id: `prod-${offset + idx + 1}`,
+        seller_id: null,
+        owner_type: "platform",
+        name: `Solar Item ${offset + idx + 1}`,
+        description: "Reliable backup power",
+        price: 100 + idx,
+        image_urls: [],
+        stock_quantity: 5,
+        status: "active",
+        categories: { name: "Solar & Power" },
+        sellers: null
+      }));
+      return { ok: true, status: 200, json: async () => rows };
+    };
+
+    const { build } = await import("esbuild");
+    const bundled = await build({
+      entryPoints: [path.join(rootDir, "app.js")],
+      bundle: true,
+      write: false,
+      format: "iife",
+      platform: "browser"
+    });
+    window.eval(bundled.outputFiles[0].text);
+    await new Promise(resolve => setTimeout(resolve, 30));
+
+    // Page 1 renders 48 cards and shows #loadMoreWrap
+    expect(window.document.querySelectorAll("#grid .card").length).toBe(48);
+    expect(window.document.getElementById("loadMoreWrap").hidden).toBe(false);
+
+    // Click Load more -> fetches offset=48, appends 3 cards -> 51 total, hides Load more
+    window.document.getElementById("loadMoreBtn").click();
+    await new Promise(resolve => setTimeout(resolve, 30));
+    expect(fetchCount).toBe(2);
+    expect(window.document.querySelectorAll("#grid .card").length).toBe(51);
+    expect(window.document.getElementById("loadMoreWrap").hidden).toBe(true);
+
+    // Open cart drawer and press Escape -> drawer closes
+    window.document.getElementById("cartbtn").click();
+    expect(window.document.getElementById("drawer").classList.contains("open")).toBe(
+      true
+    );
+    window.document.dispatchEvent(
+      new window.KeyboardEvent("keydown", { key: "Escape", bubbles: true })
+    );
+    expect(window.document.getElementById("drawer").classList.contains("open")).toBe(
+      false
+    );
+  });
 });

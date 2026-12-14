@@ -15,8 +15,10 @@
     "format:check": "prettier --check \"*.{html,js,css,json,md}\" \"lib/**/*.js\" \"scripts/**/*.mjs\" \"tests/**/*.{js,mjs}\" \"docs/**/*.md\"",
     "test:unit": "vitest run tests/unit tests/dom",
     "test:db": "vitest run tests/db",
-    "test": "vitest run",
-    "check": "npm run lint && npm run test"
+    "test:e2e": "playwright test",
+    "test": "vitest run tests/unit tests/dom tests/db",
+    "check": "npm run lint && npm run test",
+    "serve": "node scripts/serve-static.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.120.0"
@@ -24,6 +26,7 @@
   "devDependencies": {
     "@electric-sql/pglite": "0.6.3",
     "@eslint/js": "10.0.1",
+    "@playwright/test": "1.66.0",
     "esbuild": "0.28.2",
     "eslint": "10.17.0",
     "globals": "17.15.0",

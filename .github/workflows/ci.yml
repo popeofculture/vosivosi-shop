@@ -1,4 +1,4 @@
-name: CI — Lint, Bundle & Database/DOM Verification
+name: CI — Lint, Bundle, Database/DOM & Real Browser E2E Verification
 
 on:
   push:
@@ -37,7 +37,7 @@ jobs:
           npm run build:vendor
           git diff --exit-code vendor/supabase.js
 
-      - name: Verify environment-aware config generator (Staging simulation)
+      - name: Verify environment-aware config generator & Preview non-fallback guard
         env:
           VERCEL_ENV: preview
           VOSI_SUPABASE_URL: https://staging-placeholder.supabase.co
@@ -54,5 +54,40 @@ jobs:
       - name: Check formatting (Prettier)
         run: npm run format:check
 
+      - name: Verify read-only schema catalog self-check
+        run: npm run schema:self-check
+
       - name: Run PostgreSQL (PGlite) RLS/Migration & DOM/Unit Test Suite
         run: npm test
+
+  browser-e2e:
+    name: Real Browser E2E (Playwright Desktop + Mobile Android)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs: verify
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install locked dependencies
+        run: npm ci
+
+      - name: Install Playwright Chromium browser
+        run: npx playwright install --with-deps chromium
+
+      - name: Run Playwright E2E suite (Desktop Chrome & Mobile Pixel 7)
+        run: npm run test:e2e
+
+      - name: Upload Playwright failure traces (if any)
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-traces
+          path: test-results/
+          retention-days: 7

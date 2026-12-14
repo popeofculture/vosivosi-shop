@@ -127,5 +127,77 @@ describe("Staging Bootstrap Guard & Read-Only Schema Comparison Tooling", () => 
         })
       ])
     );
+    // Verify full forward migration catalog (all 23 migrations) matches staging bootstrap + all 23 migrations 100%
+    const fullExpected = await buildExpectedSchemaCatalog({
+      throughMigration: null
+    });
+    expect(fullExpected.functions.length).toBeGreaterThan(
+      baselineCatalog.functions.length
+    );
+
+    const stagingDb = new PGlite();
+    try {
+      await stagingDb.exec(`
+        CREATE ROLE anon NOLOGIN NOINHERIT;
+        CREATE ROLE authenticated NOLOGIN NOINHERIT;
+        CREATE ROLE service_role NOLOGIN NOINHERIT BYPASSRLS;
+        CREATE ROLE supabase_storage_admin NOLOGIN NOINHERIT;
+        GRANT USAGE ON SCHEMA public TO anon, authenticated, service_role, supabase_storage_admin;
+        CREATE SCHEMA auth;
+        GRANT USAGE ON SCHEMA auth TO public, anon, authenticated, service_role;
+        CREATE TABLE auth.users (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), email text UNIQUE, created_at timestamptz NOT NULL DEFAULT now());
+        CREATE FUNCTION auth.jwt() RETURNS jsonb LANGUAGE sql STABLE AS $$ SELECT '{}'::jsonb $$;
+        CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql STABLE AS $$ SELECT NULL::uuid $$;
+        CREATE FUNCTION auth.role() RETURNS text LANGUAGE sql STABLE AS $$ SELECT current_user::text $$;
+        GRANT EXECUTE ON FUNCTION auth.jwt(), auth.uid(), auth.role() TO public, anon, authenticated, service_role;
+        CREATE SCHEMA storage;
+        GRANT USAGE ON SCHEMA storage TO public, anon, authenticated, service_role;
+        CREATE TABLE storage.buckets (id text PRIMARY KEY, name text NOT NULL, public boolean NOT NULL DEFAULT false, file_size_limit bigint, allowed_mime_types text[]);
+        CREATE TABLE storage.objects (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), bucket_id text NOT NULL REFERENCES storage.buckets(id), name text NOT NULL, owner uuid);
+        ALTER TABLE storage.objects ENABLE ROW LEVEL SECURITY;
+        CREATE FUNCTION storage.foldername(name text) RETURNS text[] LANGUAGE sql IMMUTABLE AS $$ SELECT string_to_array(trim(leading '/' from coalesce(name, '')), '/') $$;
+        GRANT EXECUTE ON FUNCTION storage.foldername(text) TO public, anon, authenticated, service_role;
+        CREATE SCHEMA cron;
+        CREATE TABLE cron.job (jobid bigserial PRIMARY KEY, jobname text UNIQUE, schedule text NOT NULL, command text NOT NULL);
+        CREATE FUNCTION cron.schedule(p_name text, p_sched text, p_cmd text) RETURNS bigint LANGUAGE sql AS $$ SELECT 1::bigint $$;
+      `);
+      await stagingDb.exec(
+        await readFile(
+          path.join(
+            rootDir,
+            "supabase",
+            "staging",
+            "00_staging_pre_migration_bootstrap.sql"
+          ),
+          "utf8"
+        )
+      );
+      const migDir = path.join(rootDir, "supabase", "migrations");
+      for (const file of (await readdir(migDir))
+        .filter(f => f.endsWith(".sql"))
+        .sort()) {
+        const raw = await readFile(path.join(migDir, file), "utf8");
+        await stagingDb.exec(
+          raw.replace(
+            /create\s+extension\s+if\s+not\s+exists\s+pg_cron[^;]*;/gi,
+            "-- pg_cron simulated;"
+          )
+        );
+      }
+      const catalogQuery = await readFile(
+        path.join(rootDir, "scripts", "readonly-schema-catalog-query.sql"),
+        "utf8"
+      );
+      const stagingCatalog = JSON.parse(
+        (await stagingDb.query(catalogQuery)).rows[0].schema_catalog_json
+      );
+      expect(diffSchemaCatalogs(fullExpected, stagingCatalog)).toEqual({
+        identical: true,
+        issueCount: 0,
+        issues: []
+      });
+    } finally {
+      await stagingDb.close();
+    }
   }, 30000);
 });

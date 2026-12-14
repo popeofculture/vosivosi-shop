@@ -2,7 +2,15 @@
 
 > **Purpose:** Before any seller ledger credits, commissions, payout unlocks, mixed-order delivery splits, or refund flows are coded, VOSIVOSI needs clear commercial rules. This guide explains each decision in plain language, compares the practical options, and highlights the operational and financial consequences of each choice.
 >
-> **Current State:** No commercial rules have been assumed in code. Customer checkout remains disabled (`customer_checkout = false`).
+> **Current State:** No commercial rules have been assumed or implemented in code. Customer checkout remains disabled (`customer_checkout = false`).
+>
+> **Recorded Planning Preferences (NOT yet authorised for implementation):**
+>
+> - **Commission:** Leaning toward a **flat commission model**; exact rate TBD.
+> - **Delivery & Cart Scope:** Leaning toward **single-fulfiller checkout** for initial launch, with potential centralised delivery later.
+> - **Seller Earnings / Escrow:** Leaning toward releasing earnings after **verified delivery + 48-hour inspection period**.
+> - **Seller Withdrawal Minimum:** **TBD — do not assume `K50` is final** (note: `seller_payout_requests` currently has an older `amount >= 50` constraint from `20261212100210` that must be reviewed and aligned before payouts go live).
+> - **Refunds & Returns:** Leaning toward **administrator-controlled refunds with full audit records**; public return policy wording and window remain under review.
 
 ---
 
@@ -40,7 +48,7 @@ Right now, an administrator manually issues a single delivery quote (`delivery_f
 
 ## Decision 3 — When Seller Earnings Become "Available for Payout" / Escrow (`F-10`)
 
-Once a customer pays for an order, **when** can the seller withdraw that money to Mobile Money or Bank Transfer (`Minimum K50`)?
+Once a customer pays for an order, **when** can the seller withdraw that money to Mobile Money or Bank Transfer (subject to your approved minimum withdrawal threshold)?
 
 | Option                                                                                                                | How It Works                                                                                                                                                                                                                   | Pros                                                                                                                             | Cons / Risks                                                                                                                                                                                        |
 | :-------------------------------------------------------------------------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
