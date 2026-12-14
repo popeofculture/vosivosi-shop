@@ -1,0 +1,39 @@
+# Supabase CLI project configuration for VOSIVOSI
+# Used for local ephemeral database verification (`supabase start` / `supabase db reset`)
+# and controlled Staging migrations (`supabase link --project-ref <STAGING_REF>`).
+# Never point local development or preview branches at the Production project.
+
+project_id = "vosivosi-shop"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "storage"]
+extra_search_path = ["public"]
+max_rows = 1000
+
+[db]
+port = 54322
+major_version = 15
+
+[studio]
+enabled = true
+port = 54323
+
+[auth]
+enabled = true
+site_url = "http://localhost:3000"
+additional_redirect_urls = [
+  "http://localhost:3000/seller.html",
+  "http://localhost:3000/admin.html"
+]
+enable_signup = true
+
+[auth.email]
+enable_signup = true
+double_confirm_changes = true
+enable_confirmations = true
+
+[auth.mfa.totp]
+enroll_enabled = true
+verify_enabled = true
