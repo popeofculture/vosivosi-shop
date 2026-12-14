@@ -7,6 +7,8 @@
   "scripts": {
     "build:vendor": "node scripts/build-vendor.mjs",
     "build:config": "node scripts/build-config.mjs",
+    "schema:self-check": "node scripts/compare-schema-catalog.mjs",
+    "schema:compare": "node scripts/compare-schema-catalog.mjs",
     "build": "npm run build:vendor && npm run build:config",
     "lint": "eslint .",
     "format": "prettier --write \"*.{html,js,css,json,md}\" \"lib/**/*.js\" \"scripts/**/*.mjs\" \"tests/**/*.{js,mjs}\" \"docs/**/*.md\"",
