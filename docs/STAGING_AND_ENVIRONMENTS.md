@@ -34,27 +34,25 @@ This runbook establishes a **100% isolated Supabase Staging project** connected 
    - `Publishable key`: `sb_publishable_...`
    - Keep `service_role` / `sb_secret_...` strictly server-side (Supabase Edge Function secrets / GitHub Environment secrets for Staging only).
 
-### Step B — Export Exact Production Schema Baseline (Read-Only) & Reconcile `F-01`
+### Step B — Read-Only Production Schema Comparison & Staging Bootstrap (`F-01`)
 
-Before applying migrations to `vosivosi-staging`, capture a read-only DDL dump of Production so the 8 pre-migration baseline tables match column-for-column:
+Before applying migrations to `vosivosi-staging`, verify 1:1 structural parity with Production **without exporting any customer data, table rows, or secrets**:
 
-```bash
-# Read-only schema inspection against Production (does NOT modify Production):
-supabase db dump --db-url "$PROD_READONLY_OR_DIRECT_DB_URL" \
-  --schema public,private \
-  --file /tmp/prod_schema_inspection.sql
-```
-
-1. Diff `/tmp/prod_schema_inspection.sql` against `tests/sql/00_supabase_test_harness_baseline.sql` + `supabase/migrations/`.
-2. Author a verified baseline migration (or run the reconciled baseline bootstrap on `vosivosi-staging`), then apply all repository migrations cleanly:
+1. Run the strictly read-only catalog query in [`scripts/readonly-schema-catalog-query.sql`](../scripts/readonly-schema-catalog-query.sql) inside the Production Supabase SQL Editor (it queries only `pg_catalog` / `information_schema` and returns a single JSON object).
+2. Save that JSON output to a temporary file outside Git (e.g. `/tmp/prod-catalog.json`) and run:
    ```bash
-   supabase link --project-ref <STAGING_PROJECT_REF>
-   supabase db push
+   node scripts/compare-schema-catalog.mjs /tmp/prod-catalog.json
    ```
-3. Verify on `vosivosi-staging`:
-   - `private.vosivosi_feature_flags` has `customer_checkout = false` initially.
-   - Storage bucket `product-images` exists (`public = true`, 5 MB limit, `image/jpeg`, `image/png`, `image/webp`).
-   - Enable **Leaked Password Protection (HIBP)** and **TOTP MFA** under **Authentication → Attack Protection / Multi-Factor** in the `vosivosi-staging` dashboard first, then enable on Production once approved.
+   This compares every `public` and `private` table, column type, nullability, RLS flag, RLS policy, and `SECURITY DEFINER` signature against our expected baseline (`0` customer records or secrets touched).
+3. On the brand-new **`vosivosi-staging`** project ONLY:
+   - Run [`supabase/staging/00_staging_pre_migration_bootstrap.sql`](../supabase/staging/00_staging_pre_migration_bootstrap.sql) in the `vosivosi-staging` SQL Editor (it has a built-in `SAFETY ABORT` guard that refuses to execute if marketplace tables already exist).
+   - Push all repository migrations cleanly to `vosivosi-staging`:
+     ```bash
+     supabase link --project-ref <STAGING_PROJECT_REF>
+     supabase db push
+     ```
+   - Run the read-only verification query [`supabase/staging/01_staging_post_push_verify.sql`](../supabase/staging/01_staging_post_push_verify.sql) in `vosivosi-staging` and confirm `checkout_flag_enabled = false`, `public_tables_missing_rls = 0`, and `security_definers_missing_search_path = 0`.
+4. Enable **Leaked Password Protection (HIBP)** and **TOTP MFA** under **Authentication → Attack Protection / Multi-Factor** in `vosivosi-staging` first.
 
 ### Step C — Configure Vercel Environment Variables (Preview vs Production)
 

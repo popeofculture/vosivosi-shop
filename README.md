@@ -56,6 +56,7 @@ npm test
 
 ## Operational Runbooks
 
-- **[Staging & Environment Separation Plan](docs/STAGING_AND_ENVIRONMENTS.md)** — Step-by-step runbook to provision a separate Supabase Staging project and bind Vercel Preview without touching Production.
-- **[Database Rebuild, Reconciliation & Recovery](docs/DATABASE_RECOVERY_AND_REBUILD.md)** — How to reconcile the pre-migration baseline safely (`pg_dump --schema-only`), run clean rebuilds, back up Production, and roll back safely.
+- **[Staging & Environment Separation Plan](docs/STAGING_AND_ENVIRONMENTS.md)** — Step-by-step runbook (`supabase/staging/*`) to provision a separate `vosivosi-staging` project without touching Production.
+- **[Database Rebuild, Reconciliation & Recovery](docs/DATABASE_RECOVERY_AND_REBUILD.md)** — How to run the zero-data read-only Production catalog comparison (`scripts/readonly-schema-catalog-query.sql` + `scripts/compare-schema-catalog.mjs`), run clean rebuilds, and roll back safely.
+- **[Commercial & Marketplace Policy Decision Guide](docs/COMMERCIAL_DECISIONS_GUIDE.md)** — Plain-language options, trade-offs, and consequences for commissions, mixed-order delivery, payout escrow timing, and refunds.
 - **[Production-Readiness Audit & Remediation Tracker (F-01–F-20)](docs/AUDIT_REMEDIATION.md)** — Severity, root cause, affected files/DB objects, verification status, and business decisions awaiting approval.
