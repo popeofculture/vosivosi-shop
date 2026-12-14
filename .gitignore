@@ -1,0 +1,24 @@
+# Node / build / test artifacts
+node_modules/
+coverage/
+test-results/
+playwright-report/
+.vite/
+dist/
+
+# Environment & secrets (NEVER commit)
+.env
+.env.*
+!.env.example
+config.local.js
+
+# Hosting & Supabase local state
+.vercel/
+supabase/.branches/
+supabase/.temp/
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo

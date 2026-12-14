@@ -1,0 +1,6 @@
+node_modules/
+vendor/
+coverage/
+package-lock.json
+supabase/migrations/20261212*.sql
+tests/sql/

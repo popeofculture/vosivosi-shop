@@ -1,0 +1,32 @@
+{
+  "name": "vosivosi-shop",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "VOSIVOSI — Zambia-first marketplace storefront, Seller Centre, and administration portal",
+  "scripts": {
+    "build:vendor": "node scripts/build-vendor.mjs",
+    "build:config": "node scripts/build-config.mjs",
+    "build": "npm run build:vendor && npm run build:config",
+    "lint": "eslint .",
+    "format": "prettier --write \"*.{html,js,css,json,md}\" \"lib/**/*.js\" \"scripts/**/*.mjs\" \"tests/**/*.{js,mjs}\" \"docs/**/*.md\"",
+    "format:check": "prettier --check \"*.{html,js,css,json,md}\" \"lib/**/*.js\" \"scripts/**/*.mjs\" \"tests/**/*.{js,mjs}\" \"docs/**/*.md\"",
+    "test:unit": "vitest run tests/unit tests/dom",
+    "test:db": "vitest run tests/db",
+    "test": "vitest run",
+    "check": "npm run lint && npm run test"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "2.120.0"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.6.3",
+    "@eslint/js": "10.0.1",
+    "esbuild": "0.28.2",
+    "eslint": "10.17.0",
+    "globals": "17.15.0",
+    "jsdom": "31.3.0",
+    "prettier": "3.10.3",
+    "vitest": "5.1.2"
+  }
+}
