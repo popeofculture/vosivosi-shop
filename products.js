@@ -11,3 +11,6 @@ const VOSI_CATEGORIES = [
   { n: "Sports", i: "⚽" }
 ];
 const VOSI_PRODUCTS = [];
+
+window.VOSI_CATEGORIES = VOSI_CATEGORIES;
+window.VOSI_PRODUCTS = VOSI_PRODUCTS;

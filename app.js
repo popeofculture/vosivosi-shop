@@ -1,21 +1,76 @@
-
 /* VOSIVOSI — Main storefront logic */
+import {
+  formatZmw,
+  sanitizeProductImageUrls,
+  sanitizeSavedCart,
+  filterCatalogueProducts
+} from "./lib/vosivosi-shared.js";
 
 (() => {
   "use strict";
 
-  const categories = VOSI_CATEGORIES;
-  const products = VOSI_PRODUCTS;
+  const cfg = window.VOSI_CONFIG || {};
+  const categories = window.VOSI_CATEGORIES || [];
+  const products = window.VOSI_PRODUCTS || [];
 
   const $ = id => document.getElementById(id);
-  const K = amount =>
-    VOSI_CONFIG.currency + Number(amount || 0).toLocaleString("en-US");
+  const K = amount => formatZmw(amount, cfg.currency || "K");
 
   const CART_KEY = "vosivosi_cart_v1";
+  const CATALOGUE_PAGE_SIZE = 48;
+  const CHECKOUT_ENABLED = cfg.checkoutEnabled === true;
 
   let cat = "All";
   let query = "";
   let cart = loadCart();
+  let catalogOffset = 0;
+  let hasMoreProducts = false;
+  let lastCartTrigger = null;
+
+  const INFO_TOPICS = {
+    about: {
+      kicker: "ABOUT VOSIVOSI",
+      title: "Zambia's marketplace for everyday essentials & local sellers",
+      paragraphs: [
+        "VOSIVOSI connects shoppers across Zambia with verified local sellers and genuine VOSIVOSI-stocked essentials in one trusted storefront.",
+        "Every seller application and product listing is reviewed before going live so shoppers see accurate descriptions, clear ZMW pricing, and genuine product photos."
+      ]
+    },
+    delivery: {
+      kicker: "DELIVERY INFORMATION",
+      title: "How delivery works on VOSIVOSI",
+      paragraphs: [
+        "Delivery coverage, courier partners, and ZMW delivery rates across Lusaka, the Copperbelt, and provincial towns are currently being finalised ahead of live checkout.",
+        "You can already create your VOSIVOSI account and save your Zambia delivery addresses so you are ready as soon as order placement opens."
+      ]
+    },
+    returns: {
+      kicker: "RETURNS & BUYER PROTECTION",
+      title: "Clear expectations before you pay",
+      paragraphs: [
+        "No online payments are collected while checkout is in pre-launch mode.",
+        "When live transactions launch, eligible damaged, defective, or misdescribed items will be covered by VOSIVOSI's documented returns and dispute resolution process before seller payout release."
+      ]
+    },
+    terms: {
+      kicker: "MARKETPLACE TERMS & PRIVACY",
+      title: "Responsible data handling & marketplace standards",
+      paragraphs: [
+        "VOSIVOSI collects only the account, delivery address, and seller verification details needed to operate your marketplace account securely.",
+        "Seller contact details remain protected, and every administrative or moderation decision is recorded in an immutable audit log."
+      ]
+    },
+    support: {
+      kicker: "CUSTOMER & SELLER SUPPORT",
+      title: "Need help with your account or seller application?",
+      paragraphs: [
+        "For seller onboarding enquiries, product review questions, or account assistance, sign in via Account & Orders to check your live application status.",
+        cfg.merchantWhatsApp
+          ? "Official support WhatsApp: " + cfg.merchantWhatsApp
+          : "Direct customer support channels (email & WhatsApp) will be published here prior to opening live customer checkout."
+      ]
+    }
+  };
 
   function make(tag, className = "", text = "") {
     const element = document.createElement(tag);
@@ -27,18 +82,13 @@
   function loadCart() {
     try {
       const saved = JSON.parse(localStorage.getItem(CART_KEY) || "{}");
-      const clean = {};
-      Object.entries(saved).forEach(([id, quantity]) => {
-        const qty = Number(quantity);
-        if (Number.isInteger(qty) && qty > 0) clean[id] = Math.min(qty, 99);
-      });
-      return clean;
+      return sanitizeSavedCart(saved, 99);
     } catch {
       return {};
     }
   }
 
-    function saveCart() {
+  function saveCart() {
     try {
       localStorage.setItem(CART_KEY, JSON.stringify(cart));
     } catch {
@@ -54,10 +104,7 @@
     element.classList.add("show");
 
     clearTimeout(toast.timer);
-    toast.timer = setTimeout(
-      () => element.classList.remove("show"),
-      2200
-    );
+    toast.timer = setTimeout(() => element.classList.remove("show"), 2600);
   }
 
   /* Categories and navigation */
@@ -80,7 +127,7 @@
         category.n === "All" ? "All Products" : category.n
       );
 
-      link.href = "#";
+      link.href = "#deals";
       link.dataset.c = category.n;
 
       link.addEventListener("click", event => {
@@ -93,11 +140,10 @@
       if (category.n !== "All") {
         select.appendChild(new Option(category.n, category.n));
 
-        const tile = make("div", "tile");
-        tile.append(
-          make("div", "ic", category.i),
-          make("div", "", category.n)
-        );
+        const tile = make("button", "tile");
+        tile.type = "button";
+        tile.setAttribute("aria-label", "Browse " + category.n);
+        tile.append(make("div", "ic", category.i), make("div", "", category.n));
 
         tile.addEventListener("click", () => setCat(category.n));
         tiles.appendChild(tile);
@@ -109,18 +155,19 @@
 
   function setCat(category) {
     cat = category;
-    $("scat").value = category;
+    if ($("scat")) $("scat").value = category;
 
     document.querySelectorAll("nav.cats a").forEach(link => {
       link.classList.toggle("on", link.dataset.c === category);
     });
 
-    $("gtitle").textContent =
-      category === "All" ? "Today's deals" : category;
+    if ($("gtitle")) {
+      $("gtitle").textContent = category === "All" ? "Today's deals" : category;
+    }
 
     render();
 
-    $("deals").scrollIntoView({
+    $("deals")?.scrollIntoView({
       behavior: "smooth",
       block: "start"
     });
@@ -128,17 +175,11 @@
 
   /* Product details */
 
-
   function showProduct(product) {
     let dialog = $("productDialog");
     if (!dialog) {
-      dialog = make("dialog");
+      dialog = make("dialog", "product-dialog");
       dialog.id = "productDialog";
-      Object.assign(dialog.style, {
-        width: "min(680px, 94vw)", maxHeight: "90vh", margin: "auto",
-        padding: "clamp(14px, 3vw, 24px)", border: "1px solid #DFE7E1",
-        borderRadius: "16px", color: "#17251F", overflowY: "auto"
-      });
       dialog.addEventListener("click", event => {
         if (event.target === dialog) dialog.close();
       });
@@ -146,29 +187,27 @@
     }
     dialog.replaceChildren();
 
-    const close = make("button", "", "×");
+    const close = make("button", "product-dialog-close", "×");
     close.type = "button";
     close.setAttribute("aria-label", "Close product details");
-    Object.assign(close.style, {float:"right",border:"0",background:"transparent",fontSize:"28px",cursor:"pointer"});
     close.addEventListener("click", () => dialog.close());
 
-    const title = make("h2", "", product.t);
-    title.style.margin = "12px 42px 14px 0";
-    const images = Array.isArray(product.images) && product.images.length ? product.images : (product.img ? [product.img] : []);
+    const title = make("h2", "product-dialog-title", product.t);
+    const images = Array.isArray(product.images) ? product.images : [];
     const gallery = make("section", "product-gallery");
     gallery.setAttribute("aria-label", "Product photos");
     let activeImage = 0;
 
     const stage = make("div", "product-gallery-stage");
-    const mainImage = document.createElement("img");
+    const mainImage = make("img", "product-gallery-main-img");
     mainImage.alt = product.t + " — product photo 1";
     mainImage.decoding = "async";
-    Object.assign(mainImage.style, {
-      display:"block",width:"100%",height:"min(48vh, 390px)",objectFit:"contain",
-      background:"#F7F9F7",borderRadius:"12px",cursor:"zoom-in"
-    });
     const counter = make("span", "product-gallery-counter");
-    const previous = make("button", "product-gallery-arrow product-gallery-prev", "‹");
+    const previous = make(
+      "button",
+      "product-gallery-arrow product-gallery-prev",
+      "‹"
+    );
     const next = make("button", "product-gallery-arrow product-gallery-next", "›");
     previous.type = next.type = "button";
     previous.setAttribute("aria-label", "Previous product photo");
@@ -181,12 +220,11 @@
       activeImage = (index + images.length) % images.length;
       mainImage.src = images[activeImage];
       mainImage.alt = product.t + " — product photo " + (activeImage + 1);
-      counter.textContent = (activeImage + 1) + " / " + images.length;
+      counter.textContent = activeImage + 1 + " / " + images.length;
       thumbButtons.forEach((button, i) => {
         const selected = i === activeImage;
         button.setAttribute("aria-pressed", selected ? "true" : "false");
-        button.style.borderColor = selected ? "#183D32" : "#D7E1DA";
-        button.style.boxShadow = selected ? "0 0 0 2px #183D32" : "none";
+        button.classList.toggle("is-selected", selected);
       });
       previous.hidden = next.hidden = counter.hidden = images.length < 2;
     }
@@ -195,33 +233,20 @@
       if (!images.length) return;
       let viewer = $("imageViewer");
       if (!viewer) {
-        viewer = make("dialog");
+        viewer = make("dialog", "image-viewer-dialog");
         viewer.id = "imageViewer";
-        Object.assign(viewer.style, {
-          width:"min(96vw, 1100px)",maxWidth:"96vw",maxHeight:"96vh",
-          margin:"auto",padding:"12px",border:"0",borderRadius:"14px",
-          background:"#101713",color:"#fff"
-        });
         viewer.addEventListener("click", event => {
           if (event.target === viewer) viewer.close();
         });
         document.body.appendChild(viewer);
       }
       viewer.replaceChildren();
-      const viewerClose = make("button", "", "Close ×");
+      const viewerClose = make("button", "image-viewer-close", "Close ×");
       viewerClose.type = "button";
-      Object.assign(viewerClose.style, {
-        display:"block",margin:"0 0 10px auto",padding:"9px 13px",
-        border:"1px solid #68756D",borderRadius:"8px",background:"#26352D",
-        color:"#fff",fontWeight:"700"
-      });
       viewerClose.addEventListener("click", () => viewer.close());
-      const large = document.createElement("img");
+      const large = make("img", "image-viewer-large");
       large.src = images[activeImage];
       large.alt = product.t + " — enlarged photo " + (activeImage + 1);
-      Object.assign(large.style, {
-        display:"block",width:"100%",maxHeight:"82vh",objectFit:"contain",borderRadius:"8px"
-      });
       viewer.append(viewerClose, large);
       if (!viewer.open) viewer.showModal();
     }
@@ -231,37 +256,48 @@
         const thumb = make("button", "product-gallery-thumb");
         thumb.type = "button";
         thumb.setAttribute("aria-label", "View product photo " + (index + 1));
-        const thumbImage = document.createElement("img");
+        const thumbImage = make("img", "product-gallery-thumb-img");
         thumbImage.src = src;
         thumbImage.alt = "";
         thumbImage.loading = "lazy";
-        Object.assign(thumbImage.style, {width:"100%",height:"100%",objectFit:"cover",borderRadius:"7px"});
         thumb.appendChild(thumbImage);
         thumb.addEventListener("click", () => selectImage(index));
         thumbButtons.push(thumb);
         thumbnails.appendChild(thumb);
       });
       mainImage.addEventListener("click", openImageViewer);
-      mainImage.addEventListener("error", () => { mainImage.alt = "This product photo could not be loaded."; }, {once:true});
+      mainImage.addEventListener(
+        "error",
+        () => {
+          mainImage.alt = "This product photo could not be loaded.";
+        },
+        { once: true }
+      );
       previous.addEventListener("click", () => selectImage(activeImage - 1));
       next.addEventListener("click", () => selectImage(activeImage + 1));
       stage.append(mainImage, previous, next, counter);
       gallery.append(stage, thumbnails);
       selectImage(0);
     } else {
-      gallery.appendChild(make("div", "product-gallery-empty", "No product photos are available."));
+      gallery.appendChild(
+        make("div", "product-gallery-empty", "No product photos are available.")
+      );
     }
 
     const vendor = make("p", "vendor", "Seller: " + product.v);
     const price = make("h3", "price", K(product.p));
     const category = make("p", "vendor", "Category: " + product.c);
-    const description = make("p", "vendor", product.d || "Product details will be provided by the seller.");
-    description.style.margin = "14px 0";
-    description.style.lineHeight = "1.55";
+    const description = make(
+      "p",
+      "vendor product-dialog-description",
+      product.d || "Product details will be provided by the seller."
+    );
     const add = make("button", "add", "Add to cart");
     add.type = "button";
-    add.style.width = "100%";
-    add.addEventListener("click", () => { addCart(product.id); dialog.close(); });
+    add.addEventListener("click", () => {
+      addCart(product.id);
+      dialog.close();
+    });
     dialog.append(close, title, gallery, vendor, price, category, description, add);
     if (!dialog.open) dialog.showModal();
   }
@@ -274,32 +310,37 @@
 
     grid.replaceChildren();
 
-    const list = products.filter(product => {
-      const matchesCategory =
-        cat === "All" || product.c === cat;
+    const list = filterCatalogueProducts(products, cat, query);
 
-      const searchable =
-        (product.t + " " + product.v + " " + product.c).toLowerCase();
-
-      return matchesCategory && searchable.includes(query);
-    });
+    const loadMoreWrap = $("loadMoreWrap");
+    if (loadMoreWrap) {
+      loadMoreWrap.hidden = !hasMoreProducts || cat !== "All" || Boolean(query);
+    }
 
     if (!list.length) {
-      grid.appendChild(make("div", "empty", "No live products are listed here yet. Please check back soon."));
+      grid.appendChild(
+        make(
+          "div",
+          "empty",
+          query || cat !== "All"
+            ? "No products match your search right now. Try viewing all categories."
+            : "No live products are listed here yet. Please check back soon."
+        )
+      );
       return;
     }
 
     list.forEach(product => {
-      const card = make("div", "card");
+      const card = make("article", "card");
 
       if (product.old) {
-        const discount = Math.round(
-          (1 - product.p / product.old) * 100
-        );
+        const discount = Math.round((1 - product.p / product.old) * 100);
         card.appendChild(make("div", "badge", discount + "% off"));
       }
 
-      const imageArea = make("div", "img");
+      const imageArea = make("button", "img");
+      imageArea.type = "button";
+      imageArea.setAttribute("aria-label", "View details for " + product.t);
 
       if (product.img) {
         const image = document.createElement("img");
@@ -314,9 +355,9 @@
       imageArea.addEventListener("click", () => showProduct(product));
 
       const info = make("div", "info");
-      const title = make("div", "title", product.t);
+      const title = make("button", "title", product.t);
+      title.type = "button";
       title.addEventListener("click", () => showProduct(product));
-      title.style.cursor = "pointer";
 
       const price = make("div", "price", K(product.p));
 
@@ -331,9 +372,6 @@
       info.append(
         title,
         make("div", "vendor", "Seller: " + product.v),
-        make("div", "vendor", product.demo
-          ? "Demonstration listing"
-          : ""),
         price,
         make("div", "ship", "Delivery details confirmed before checkout."),
         add
@@ -345,15 +383,16 @@
   }
 
   function doSearch() {
-    query = $("q").value.trim().toLowerCase();
-    cat = $("scat").value || "All";
+    query = ($("q")?.value || "").trim().toLowerCase();
+    cat = $("scat")?.value || "All";
 
     document.querySelectorAll("nav.cats a").forEach(link => {
       link.classList.toggle("on", link.dataset.c === cat);
     });
 
-    $("gtitle").textContent =
-      cat === "All" ? "Today's deals" : cat;
+    if ($("gtitle")) {
+      $("gtitle").textContent = cat === "All" ? "Today's deals" : cat;
+    }
 
     render();
   }
@@ -378,7 +417,7 @@
     drawCart();
   }
 
-    function drawCart() {
+  function drawCart() {
     const box = $("items");
     if (!box) return;
 
@@ -410,7 +449,7 @@
       minus.addEventListener("click", () => changeQuantity(id, -1));
       plus.addEventListener("click", () => changeQuantity(id, 1));
 
-      qty.append(minus, make("span", "", quantity), plus);
+      qty.append(minus, make("span", "", String(quantity)), plus);
       details.appendChild(qty);
 
       row.append(details, make("b", "", K(product.p * quantity)));
@@ -421,22 +460,61 @@
       box.appendChild(make("div", "empty", "Your cart is empty."));
     }
 
-    $("count").textContent = count;
-    $("total").textContent = K(total);
+    if ($("count")) $("count").textContent = String(count);
+    if ($("total")) $("total").textContent = K(total);
 
-    box.appendChild(make("p", "vendor", "Delivery options will be confirmed before checkout."));
+    const checkoutBtn = $("checkout");
+    if (checkoutBtn) {
+      checkoutBtn.textContent = CHECKOUT_ENABLED
+        ? "Continue to checkout"
+        : "Checkout opening soon";
+    }
+
+    box.appendChild(
+      make(
+        "p",
+        "vendor cart-delivery-note",
+        CHECKOUT_ENABLED
+          ? "Delivery options will be confirmed before checkout."
+          : "Customer checkout is currently disabled while payment and delivery integrations are finalised. Your cart is saved on this device."
+      )
+    );
   }
 
   function toggleCart(open) {
-    $("drawer").classList.toggle("open", open);
-    $("ov").style.display = open ? "block" : "none";
+    const drawer = $("drawer");
+    const overlay = $("ov");
+    const cartBtn = $("cartbtn");
+    if (!drawer || !overlay) return;
+
+    if (open) {
+      lastCartTrigger = document.activeElement;
+    }
+
+    drawer.classList.toggle("open", open);
+    drawer.setAttribute("aria-hidden", open ? "false" : "true");
+    overlay.classList.toggle("is-open", open);
+    if (cartBtn) cartBtn.setAttribute("aria-expanded", open ? "true" : "false");
+
+    if (open) {
+      $("closecart")?.focus();
+    } else if (lastCartTrigger && typeof lastCartTrigger.focus === "function") {
+      lastCartTrigger.focus();
+      lastCartTrigger = null;
+    }
   }
+
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && $("drawer")?.classList.contains("open")) {
+      toggleCart(false);
+    }
+  });
 
   /* Announcement marquee */
 
   function initVosiMarquee() {
     const track = $("marquee-track");
-    const oldWrap = document.querySelector(".topstrip .wrap");
+    if (!track) return;
 
     const messages = [
       "Discover products from Zambian sellers",
@@ -444,32 +522,30 @@
       "VOSIVOSI — Zambia's everything marketplace"
     ];
 
-    if (track) {
-      track.replaceChildren();
-
-      messages.forEach(message => {
-        track.appendChild(make("span", "", "  •  " + message + "  "));
-      });
-
-      return;
-    }
-
-    if (oldWrap && !oldWrap.dataset.marqueeReady) {
-      oldWrap.dataset.marqueeReady = "true";
-
-      const movingTrack = make("div", "marquee-track");
-
-      messages.forEach(message => {
-        movingTrack.appendChild(
-          make("span", "", "  •  " + message + "  ")
-        );
-      });
-
-      oldWrap.replaceChildren(movingTrack);
-    }
+    track.replaceChildren();
+    messages.forEach(message => {
+      track.appendChild(make("span", "", "  •  " + message + "  "));
+    });
   }
 
-  /* Transactional buyer checkout */
+  /* Info / Policy Dialog */
+
+  function openInfoTopic(topicKey) {
+    const topic = INFO_TOPICS[topicKey];
+    const dialog = $("infoDialog");
+    if (!topic || !dialog) return;
+
+    $("infoDialogKicker").textContent = topic.kicker;
+    $("infoDialogTitle").textContent = topic.title;
+    const body = $("infoDialogBody");
+    body.replaceChildren();
+    topic.paragraphs.forEach(text => {
+      body.appendChild(make("p", "", text));
+    });
+    if (!dialog.open) dialog.showModal();
+  }
+
+  /* Transactional buyer checkout (safely gated while CHECKOUT_ENABLED is false) */
   let checkoutAddresses = [];
   let checkoutIdempotencyKey = null;
 
@@ -481,7 +557,9 @@
   }
 
   function updateCheckoutAddressPreview() {
-    const selected = checkoutAddresses.find(address => address.id === $("checkoutAddress").value);
+    const selected = checkoutAddresses.find(
+      address => address.id === $("checkoutAddress").value
+    );
     const preview = $("checkoutAddressPreview");
     if (!selected) {
       preview.textContent = "Choose a saved delivery address.";
@@ -494,7 +572,9 @@
       selected.city,
       selected.province,
       "Zambia"
-    ].filter(Boolean).join(", ");
+    ]
+      .filter(Boolean)
+      .join(", ");
   }
 
   async function openCheckout() {
@@ -502,12 +582,21 @@
       toast("Your cart is empty.");
       return;
     }
+    if (!CHECKOUT_ENABLED) {
+      toast(
+        "Checkout is opening soon once payment & delivery setup are finalised. Sign in to save your delivery address in advance."
+      );
+      return;
+    }
     const db = window.VOSI_SUPABASE;
     if (!db) {
       toast("Account services are still loading. Please try again.");
       return;
     }
-    const { data: { session }, error: sessionError } = await db.auth.getSession();
+    const {
+      data: { session },
+      error: sessionError
+    } = await db.auth.getSession();
     if (sessionError || !session?.user) {
       toast("Sign in to continue checkout.");
       const account = $("accountDialog");
@@ -520,21 +609,30 @@
     $("checkoutMessage").textContent = "";
     $("checkoutForm").hidden = false;
     $("checkoutNoAddress").hidden = true;
-    $("checkoutSubtotal").textContent = K(checkoutSubtotal().toFixed(2));
-    checkoutIdempotencyKey = sessionStorage.getItem("vosivosi_checkout_idempotency_v1");
+    $("checkoutSubtotal").textContent = K(checkoutSubtotal());
+    checkoutIdempotencyKey = sessionStorage.getItem(
+      "vosivosi_checkout_idempotency_v1"
+    );
     if (!checkoutIdempotencyKey) {
       checkoutIdempotencyKey = crypto.randomUUID();
-      sessionStorage.setItem("vosivosi_checkout_idempotency_v1", checkoutIdempotencyKey);
+      sessionStorage.setItem(
+        "vosivosi_checkout_idempotency_v1",
+        checkoutIdempotencyKey
+      );
     }
 
-    const { data, error } = await db.from("buyer_addresses")
-      .select("id,label,recipient_name,phone,address_line1,address_line2,city,province,is_default")
+    const { data, error } = await db
+      .from("buyer_addresses")
+      .select(
+        "id,label,recipient_name,phone,address_line1,address_line2,city,province,is_default"
+      )
       .eq("user_id", session.user.id)
       .order("is_default", { ascending: false })
       .order("created_at", { ascending: false });
 
     if (error) {
-      $("checkoutMessage").textContent = "Your saved addresses could not be loaded. Please try again.";
+      $("checkoutMessage").textContent =
+        "Your saved addresses could not be loaded. Please try again.";
       $("checkoutMessage").classList.add("is-error");
       if (!dialog.open) dialog.showModal();
       return;
@@ -544,11 +642,13 @@
     const select = $("checkoutAddress");
     select.replaceChildren(new Option("Choose a delivery address", ""));
     checkoutAddresses.forEach(address => {
-      const label = address.label + " — " + address.address_line1 + ", " + address.city;
+      const label =
+        address.label + " — " + address.address_line1 + ", " + address.city;
       select.add(new Option(label, address.id));
     });
 
-    const defaultAddress = checkoutAddresses.find(address => address.is_default) || checkoutAddresses[0];
+    const defaultAddress =
+      checkoutAddresses.find(address => address.is_default) || checkoutAddresses[0];
     if (defaultAddress) {
       select.value = defaultAddress.id;
       updateCheckoutAddressPreview();
@@ -564,27 +664,39 @@
 
   async function submitCheckout(event) {
     event.preventDefault();
+    if (!CHECKOUT_ENABLED) {
+      $("checkoutMessage").textContent =
+        "Customer checkout is not open yet. Payment and delivery setup must be completed first.";
+      $("checkoutMessage").classList.add("is-error");
+      return;
+    }
     const db = window.VOSI_SUPABASE;
     const submit = $("checkoutSubmit");
     if (!db || !checkoutIdempotencyKey) {
-      $("checkoutMessage").textContent = "Checkout is not ready. Please close and try again.";
+      $("checkoutMessage").textContent =
+        "Checkout is not ready. Please close and try again.";
       $("checkoutMessage").classList.add("is-error");
       return;
     }
 
     const items = Object.entries(cart)
-      .filter(([id, quantity]) => products.some(product => String(product.id) === String(id)) && quantity > 0)
+      .filter(
+        ([id, quantity]) =>
+          products.some(product => String(product.id) === String(id)) && quantity > 0
+      )
       .map(([product_id, quantity]) => ({ product_id, quantity }));
 
     if (!items.length) {
-      $("checkoutMessage").textContent = "Your cart has no available products. Refresh the catalogue and try again.";
+      $("checkoutMessage").textContent =
+        "Your cart has no available products. Refresh the catalogue and try again.";
       $("checkoutMessage").classList.add("is-error");
       return;
     }
 
     submit.disabled = true;
     $("checkoutMessage").classList.remove("is-error");
-    $("checkoutMessage").textContent = "Checking prices and stock, then creating your order…";
+    $("checkoutMessage").textContent =
+      "Checking prices and stock, then creating your order…";
     try {
       const { data, error } = await db.rpc("vosivosi_create_checkout_order", {
         p_items: items,
@@ -593,7 +705,9 @@
       });
       if (error) throw error;
       if (!data?.order_id || !data?.order_number) {
-        throw new Error("The order response was incomplete. Please contact support before retrying.");
+        throw new Error(
+          "The order response was incomplete. Please contact support before retrying."
+        );
       }
 
       $("checkoutForm").hidden = true;
@@ -601,17 +715,20 @@
       $("checkoutSuccess").hidden = false;
       $("checkoutSuccessNumber").textContent = "Order " + data.order_number;
       $("checkoutSuccessDetails").textContent =
-        "Products subtotal: " + K(data.amount) + ". Your order is awaiting payment setup and a delivery quote.";
+        "Products subtotal: " +
+        K(data.amount) +
+        ". Your order is awaiting payment setup and a delivery quote.";
       $("checkoutMessage").textContent = "";
       cart = {};
       saveCart();
       drawCart();
       sessionStorage.removeItem("vosivosi_checkout_idempotency_v1");
       checkoutIdempotencyKey = null;
-      await loadLiveProducts();
+      await loadLiveProducts(false);
     } catch (error) {
       console.error("Checkout failed:", error);
-      $("checkoutMessage").textContent = error.message ||
+      $("checkoutMessage").textContent =
+        error.message ||
         "We could not create your order. Your cart has been kept; please try again.";
       $("checkoutMessage").classList.add("is-error");
     } finally {
@@ -621,45 +738,66 @@
 
   /* Event listeners */
 
-  $("cartbtn").addEventListener("click", () => toggleCart(true));
-  $("closecart").addEventListener("click", () => toggleCart(false));
-  $("ov").addEventListener("click", () => toggleCart(false));
+  $("cartbtn")?.addEventListener("click", () => toggleCart(true));
+  $("closecart")?.addEventListener("click", () => toggleCart(false));
+  $("ov")?.addEventListener("click", () => toggleCart(false));
 
-  $("sbtn").addEventListener("click", doSearch);
+  $("sbtn")?.addEventListener("click", doSearch);
+  $("q")?.addEventListener("input", doSearch);
+  $("scat")?.addEventListener("change", doSearch);
 
-  $("q").addEventListener("input", doSearch);
-  $("scat").addEventListener("change", doSearch);
-
-  $("q").addEventListener("keydown", event => {
+  $("q")?.addEventListener("keydown", event => {
     if (event.key === "Enter") doSearch();
   });
 
-  $("reset").addEventListener("click", event => {
+  $("reset")?.addEventListener("click", event => {
     event.preventDefault();
     query = "";
-    $("q").value = "";
+    if ($("q")) $("q").value = "";
     setCat("All");
   });
+
+  $("loadMoreBtn")?.addEventListener("click", () => loadLiveProducts(true));
 
   document.querySelectorAll("[data-scroll]").forEach(button => {
     button.addEventListener("click", () => {
       const target = $(button.dataset.scroll);
-      if (target) {
-        target.scrollIntoView({
-          behavior: "smooth",
-          block: "center"
-        });
+      target?.scrollIntoView({
+        behavior: "smooth",
+        block: "center"
+      });
+    });
+  });
+
+  document.querySelectorAll("[data-info-topic]").forEach(button => {
+    button.addEventListener("click", () => openInfoTopic(button.dataset.infoTopic));
+  });
+
+  document.querySelectorAll("[data-footer-cat]").forEach(button => {
+    button.addEventListener("click", () => setCat(button.dataset.footerCat));
+  });
+
+  document.querySelectorAll("[data-open-orders]").forEach(button => {
+    button.addEventListener("click", async () => {
+      if (typeof window.VOSI_OPEN_ORDERS === "function") {
+        await window.VOSI_OPEN_ORDERS();
+      } else {
+        $("accountBtn")?.click();
       }
     });
   });
 
-  $("checkout").addEventListener("click", openCheckout);
-  $("checkoutAddress").addEventListener("change", updateCheckoutAddressPreview);
-  $("checkoutForm").addEventListener("submit", submitCheckout);
-  $("checkoutClose").addEventListener("click", () => $("checkoutDialog").close());
-  $("checkoutDone").addEventListener("click", () => $("checkoutDialog").close());
-  $("checkoutAddAddress").addEventListener("click", async () => {
-    $("checkoutDialog").close();
+  $("infoDialog")?.addEventListener("click", event => {
+    if (event.target === $("infoDialog")) $("infoDialog").close();
+  });
+
+  $("checkout")?.addEventListener("click", openCheckout);
+  $("checkoutAddress")?.addEventListener("change", updateCheckoutAddressPreview);
+  $("checkoutForm")?.addEventListener("submit", submitCheckout);
+  $("checkoutClose")?.addEventListener("click", () => $("checkoutDialog")?.close());
+  $("checkoutDone")?.addEventListener("click", () => $("checkoutDialog")?.close());
+  $("checkoutAddAddress")?.addEventListener("click", async () => {
+    $("checkoutDialog")?.close();
     if (window.VOSI_OPEN_ADD_ADDRESS) {
       await window.VOSI_OPEN_ADD_ADDRESS();
     } else {
@@ -669,69 +807,94 @@
     }
   });
 
+  async function loadLiveProducts(append = false) {
+    if (!cfg.supabaseUrl || !cfg.supabasePublishableKey) {
+      $("grid")?.replaceChildren(
+        make("div", "empty", "Storefront configuration is missing.")
+      );
+      return;
+    }
 
-  async function loadLiveProducts() {
+    const loadMoreBtn = $("loadMoreBtn");
+    if (loadMoreBtn) loadMoreBtn.disabled = true;
+
     try {
-      const endpoint = VOSI_CONFIG.supabaseUrl.replace(/\/$/, "") +
-        "/rest/v1/products?select=id,seller_id,name,description,price,image_urls,stock_quantity,status,owner_type,categories!products_category_id_fkey(name)&status=eq.active&stock_quantity=gt.0&order=created_at.desc";
+      const nextOffset = append ? catalogOffset : 0;
+      const baseUrl = cfg.supabaseUrl.replace(/\/$/, "");
+      // Fetch CATALOGUE_PAGE_SIZE + 1 rows and embed approved seller shop name directly via PostgREST FK join
+      const endpoint =
+        baseUrl +
+        `/rest/v1/products?select=id,seller_id,name,description,price,image_urls,stock_quantity,status,owner_type,categories!products_category_id_fkey(name),sellers(business_name)&status=eq.active&stock_quantity=gt.0&order=created_at.desc&limit=${CATALOGUE_PAGE_SIZE + 1}&offset=${nextOffset}`;
+
       const response = await fetch(endpoint, {
         headers: {
-          apikey: VOSI_CONFIG.supabasePublishableKey
+          apikey: cfg.supabasePublishableKey
         }
       });
-      if (!response.ok) throw new Error("Catalogue request failed (" + response.status + ")");
-      const rows = await response.json();
-      const sellerDirectoryResponse = await fetch(
-        VOSI_CONFIG.supabaseUrl.replace(/\/$/, "") +
-          "/rest/v1/sellers?select=id,business_name,slug",
-        {
-          headers: {
-            apikey: VOSI_CONFIG.supabasePublishableKey
-          }
-        }
-      );
-      let sellerDirectory = [];
-      if (sellerDirectoryResponse.ok) {
-        sellerDirectory = await sellerDirectoryResponse.json();
-      } else {
-        console.warn("Public seller names are temporarily unavailable:", sellerDirectoryResponse.status);
+      if (!response.ok) {
+        throw new Error("Catalogue request failed (" + response.status + ")");
       }
-      const sellerNames = new Map(
-        sellerDirectory.map(seller => [seller.id, seller.business_name])
-      );
-      const live = rows.map(row => ({
-        id: row.id,
-        t: row.name,
-        d: row.description || "",
-        v: row.owner_type === "platform"
-          ? "VOSIVOSI Official Store"
-          : sellerNames.get(row.seller_id) || "Verified VOSIVOSI seller",
-        p: Number(row.price),
-        c: row.categories?.name || "Other",
-        img: row.image_urls?.[0] || "",
-        images: (Array.isArray(row.image_urls) ? row.image_urls : []).filter(value => {
-          try {
-            const imageUrl = new URL(value);
-            const storageUrl = new URL(VOSI_CONFIG.supabaseUrl);
-            return imageUrl.protocol === "https:" && imageUrl.origin === storageUrl.origin &&
-              imageUrl.pathname.startsWith("/storage/v1/object/public/product-images/");
-          } catch { return false; }
-        }).slice(0, 8),
-        s: Number(row.stock_quantity),
-        demo: false
-      }));
-      products.splice(0, products.length, ...live);
-      Object.keys(cart).forEach(id => {
-        const item = products.find(p => String(p.id) === String(id));
-        if (!item) delete cart[id];
-        else cart[id] = Math.min(cart[id], item.s || 99);
+      const rows = await response.json();
+      hasMoreProducts = rows.length > CATALOGUE_PAGE_SIZE;
+      const pageRows = hasMoreProducts ? rows.slice(0, CATALOGUE_PAGE_SIZE) : rows;
+      catalogOffset = nextOffset + pageRows.length;
+
+      const mapped = pageRows.map(row => {
+        const validImages = sanitizeProductImageUrls(
+          row.image_urls,
+          cfg.supabaseUrl,
+          8
+        );
+        return {
+          id: row.id,
+          t: row.name,
+          d: row.description || "",
+          v:
+            row.owner_type === "platform"
+              ? "VOSIVOSI Official Store"
+              : row.sellers?.business_name || "Verified VOSIVOSI seller",
+          p: Number(row.price),
+          c: row.categories?.name || "Other",
+          img: validImages[0] || "",
+          images: validImages,
+          s: Number(row.stock_quantity),
+          demo: false
+        };
       });
-      saveCart();
+
+      if (append) {
+        const existingIds = new Set(products.map(item => String(item.id)));
+        mapped.forEach(item => {
+          if (!existingIds.has(String(item.id))) products.push(item);
+        });
+      } else {
+        products.splice(0, products.length, ...mapped);
+        Object.keys(cart).forEach(id => {
+          const item = products.find(p => String(p.id) === String(id));
+          if (item) {
+            cart[id] = Math.min(cart[id], item.s || 99);
+          }
+        });
+        saveCart();
+      }
+
       render();
       drawCart();
     } catch (error) {
       console.error("Live catalogue could not be loaded:", error);
-      $("grid").replaceChildren(make("div","empty","Live products are temporarily unavailable. Please try again shortly."));
+      if (!append) {
+        $("grid")?.replaceChildren(
+          make(
+            "div",
+            "empty",
+            "Live products are temporarily unavailable. Please try again shortly."
+          )
+        );
+      } else {
+        toast("Could not load additional products. Please try again.");
+      }
+    } finally {
+      if (loadMoreBtn) loadMoreBtn.disabled = false;
     }
   }
 
@@ -741,7 +904,7 @@
   render();
   drawCart();
   initVosiMarquee();
-  loadLiveProducts();
+  loadLiveProducts(false);
 
   /* Hero carousel: automatic, arrows, dots and touch swipe */
 
@@ -760,7 +923,8 @@
     let startY = 0;
     let pointerDown = false;
 
-    const reduced = window.matchMedia &&
+    const reduced =
+      window.matchMedia &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     function show(index) {
@@ -791,12 +955,12 @@
       }
     }
 
-    previous.addEventListener("click", () => {
+    previous?.addEventListener("click", () => {
       show(active - 1);
       start();
     });
 
-    next.addEventListener("click", () => {
+    next?.addEventListener("click", () => {
       show(active + 1);
       start();
     });
@@ -847,5 +1011,4 @@
     show(0);
     start();
   })();
-
 })();

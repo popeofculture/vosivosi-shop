@@ -1,299 +1,765 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#102B22">
-<meta name="description" content="Discover everyday essentials, exciting finds and Zambian sellers on the VOSIVOSI marketplace.">
-<title>VOSIVOSI | Zambia's Everything Marketplace</title>
-<link rel="stylesheet" href="styles.css">
-</head>
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#102B22" />
+    <meta
+      name="description"
+      content="Discover everyday essentials, exciting finds and verified Zambian sellers on the VOSIVOSI marketplace."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="VOSIVOSI" />
+    <meta property="og:title" content="VOSIVOSI | Zambia's Everything Marketplace" />
+    <meta
+      property="og:description"
+      content="Shop everyday essentials, solar &amp; power gear, phones, fashion and local Zambian sellers on VOSIVOSI."
+    />
+    <meta property="og:image" content="/images/market.webp" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <title>VOSIVOSI | Zambia's Everything Marketplace</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
 
-<body>
-
-<div class="topstrip">
-  <div class="wrap">
-    <div class="marquee-track" id="marquee-track" aria-label="VOSIVOSI marketplace updates"></div>
-  </div>
-</div>
-
-<header>
-  <div class="wrap hrow">
-    <a class="logo" href="#">VOSIVOSI<small>THE EVERYTHING STORE · ZAMBIA</small></a>
-    <div class="search">
-      <select id="scat"><option value="All">All</option></select>
-      <input id="q" placeholder="Search VOSIVOSI for anything...">
-      <button id="sbtn">Search</button>
-    </div>
-    <div class="hlinks">
-      <button class="acct" id="accountBtn" type="button">Hello, Sign in<b>Account &amp; Orders</b></button>
-      <button class="cartbtn" id="cartbtn">🛒 Cart <span id="count">0</span></button>
-    </div>
-  </div>
-</header>
-
-<nav class="cats"><div class="wrap" id="nav"></div></nav>
-
-<main class="wrap">
-
-  <section class="hero">
-    <div class="banner" id="heroCarousel" aria-roledescription="carousel" aria-label="VOSIVOSI marketplace highlights">
-      <div class="hero-slides" aria-live="polite">
-
-        <article class="hero-slide hero-slide-market is-active" aria-hidden="false">
-          <div class="banner-copy">
-            <span class="hero-kicker">SHOP SMART · LIVE BETTER</span>
-            <h1>Zambia, your <em>marketplace is here.</em></h1>
-            <p>From everyday essentials to exciting new finds, discover more in one place.</p>
-            <button class="cta" data-scroll="tiles">Explore the marketplace →</button>
-          </div>
-          <span class="hero-image-credit">VOSIVOSI · ZAMBIA</span>
-        </article>
-
-        <article class="hero-slide hero-slide-products" aria-hidden="true">
-          <div class="banner-copy">
-            <span class="hero-kicker">GOOD FINDS FOR EVERYDAY LIFE</span>
-            <h1>Find what makes life <em>easier.</em></h1>
-            <p>Explore phones, fashion, home upgrades, beauty and power essentials from one marketplace.</p>
-            <button class="cta" data-scroll="tiles">Shop popular categories →</button>
-          </div>
-          <span class="hero-image-credit">PRODUCTS FOR EVERYDAY LIFE</span>
-        </article>
-
-        <article class="hero-slide hero-slide-sellers" aria-hidden="true">
-          <div class="banner-copy">
-            <span class="hero-kicker">LOCAL SELLERS · MORE TO DISCOVER</span>
-            <h1>Shop local. <em>Discover more.</em></h1>
-            <p>Meet the people behind the products and discover sellers bringing more choice to shoppers across Zambia.</p>
-            <button class="cta" data-scroll="sellerPromo">Discover local sellers →</button>
-          </div>
-          <span class="hero-image-credit">ZAMBIAN MARKETPLACE</span>
-        </article>
-
-      </div>
-      <button class="hero-arrow hero-prev" type="button" aria-label="Previous banner">‹</button>
-      <button class="hero-arrow hero-next" type="button" aria-label="Next banner">›</button>
-      <div class="hero-dots" role="group" aria-label="Choose banner">
-        <button class="hero-dot is-active" type="button" aria-label="Show banner 1" aria-pressed="true"></button>
-        <button class="hero-dot" type="button" aria-label="Show banner 2" aria-pressed="false"></button>
-        <button class="hero-dot" type="button" aria-label="Show banner 3" aria-pressed="false"></button>
+  <body>
+    <div class="topstrip">
+      <div class="wrap">
+        <div
+          class="marquee-track"
+          id="marquee-track"
+          aria-label="VOSIVOSI marketplace updates"
+        ></div>
       </div>
     </div>
 
-    <div class="side">
-      <div class="mini">
-        <h3>Sell on VOSIVOSI</h3>
-        <p>Open your shop and reach buyers from Livingstone to Kitwe.</p>
-      </div>
-      <div class="mini">
-        <h3>Load-shedding ready</h3>
-        <p>Power banks, solar kits and inverters in one place.</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="perks">
-    <div class="perk"><b>Payment options</b>Mobile money integration is being prepared</div>
-    <div class="perk"><b>Delivery</b>Delivery arrangements are being finalised</div>
-    <div class="perk"><b>Local marketplace</b>Discover Zambian sellers</div>
-    <div class="perk"><b>More choice</b>Everyday products in one place</div>
-  </section>
-
-  <h2 class="sec">Shop by category</h2>
-  <div class="tiles" id="tiles"></div>
-
-  <h2 class="sec" id="deals">
-    <span id="gtitle">Today's deals</span>
-    <a href="#" id="reset">View all</a>
-  </h2>
-  <div class="grid" id="grid"></div>
-
-  <div class="promo" id="sellerPromo">
-    <div>
-      <h3>Become a VOSIVOSI seller</h3>
-      <p>List your products and reach shoppers across Zambia.</p>
-    </div>
-    <button class="cta" id="sellerApplyBtn" type="button">Apply to become a seller →</button>
-  </div>
-
-</main>
-
-<footer>
-  <div class="wrap">
-    <div class="fgrid">
-      <div>
-        <h4>VOSIVOSI</h4>
-        <ul><li>About us</li><li>Careers</li><li>Sell with us</li></ul>
-      </div>
-      <div>
-        <h4>Help</h4>
-        <ul><li>Track my order</li><li>Delivery information</li><li>Returns</li><li>Contact support</li></ul>
-      </div>
-      <div>
-        <h4>Shop</h4>
-        <ul><li>Electronics</li><li>Fashion</li><li>Solar &amp; Power</li><li>Home &amp; Kitchen</li></ul>
-      </div>
-      <div>
-        <h4>Payment integrations in progress</h4>
-        <div class="pay">
-          <span>MTN MoMo — planned</span>
-          <span>Airtel Money — planned</span>
-          <span>Zamtel Kwacha — planned</span>
-          <span>Card payments — planned</span>
+    <header>
+      <div class="wrap hrow">
+        <a class="logo" href="#"
+          >VOSIVOSI<small>THE EVERYTHING STORE · ZAMBIA</small></a
+        >
+        <div class="search" role="search">
+          <label class="sr-only" for="scat">Product category</label>
+          <select id="scat" aria-label="Product category">
+            <option value="All">All</option>
+          </select>
+          <label class="sr-only" for="q">Search products</label>
+          <input
+            id="q"
+            type="search"
+            placeholder="Search VOSIVOSI for anything..."
+          />
+          <button id="sbtn" type="button">Search</button>
+        </div>
+        <div class="hlinks">
+          <button class="acct" id="accountBtn" type="button">
+            Hello, Sign in<b>Account &amp; Orders</b>
+          </button>
+          <button
+            class="cartbtn"
+            id="cartbtn"
+            type="button"
+            aria-haspopup="dialog"
+            aria-controls="drawer"
+            aria-expanded="false"
+          >
+            🛒 Cart <span id="count">0</span>
+          </button>
         </div>
       </div>
-    </div>
-    <div class="copy">© 2026 VOSIVOSI Zambia. All rights reserved.</div>
-  </div>
-</footer>
+    </header>
 
-<div class="overlay" id="ov"></div>
-<aside class="drawer" id="drawer">
-  <div class="dh"><span>Your Cart</span><button id="closecart" aria-label="Close cart">×</button></div>
-  <div class="items" id="items"></div>
-  <div class="df">
-    <div class="tot"><span>Total</span><span id="total">K0</span></div>
-    <button class="pay-btn" id="checkout">Continue to checkout</button>
-  </div>
-</aside>
+    <nav class="cats" aria-label="Product categories">
+      <div class="wrap" id="nav"></div>
+    </nav>
 
-<dialog class="account-dialog checkout-dialog" id="checkoutDialog" aria-labelledby="checkoutTitle">
-  <button class="dialog-close" type="button" id="checkoutClose" aria-label="Close checkout">×</button>
-  <p class="dialog-kicker">SECURE CHECKOUT</p>
-  <h2 id="checkoutTitle">Review your order</h2>
-  <p class="dialog-intro">Your product prices and stock will be checked again before the order is created.</p>
-  <form id="checkoutForm">
-    <label for="checkoutAddress">Delivery address</label>
-    <select id="checkoutAddress" required>
-      <option value="">Loading saved addresses…</option>
-    </select>
-    <div class="checkout-address-preview" id="checkoutAddressPreview">Choose a saved delivery address.</div>
-    <div class="checkout-total-row"><span>Products subtotal</span><strong id="checkoutSubtotal">K0.00</strong></div>
-    <p class="checkout-note">Delivery fee and delivery arrangements are not included yet. VOSIVOSI will confirm them before payment. No payment is collected at this stage.</p>
-    <button class="cta dialog-submit" id="checkoutSubmit" type="submit">Place order request</button>
-  </form>
-  <div id="checkoutNoAddress" class="account-empty-state" hidden>
-    <strong>No saved delivery address</strong>
-    <p>Add a Zambia delivery address to continue.</p>
-    <button class="account-small-button" id="checkoutAddAddress" type="button">Add delivery address</button>
-  </div>
-  <div id="checkoutSuccess" class="checkout-success" hidden>
-    <strong>Order request created</strong>
-    <p id="checkoutSuccessNumber"></p>
-    <p id="checkoutSuccessDetails"></p>
-    <p>No payment has been collected. Payment and delivery charges will be confirmed separately.</p>
-    <button class="cta dialog-submit" id="checkoutDone" type="button">Continue shopping</button>
-  </div>
-  <p class="form-message" id="checkoutMessage" role="status" aria-live="polite"></p>
-</dialog>
+    <main class="wrap" id="mainContent">
+      <section class="hero">
+        <div
+          class="banner"
+          id="heroCarousel"
+          aria-roledescription="carousel"
+          aria-label="VOSIVOSI marketplace highlights"
+        >
+          <div class="hero-slides" aria-live="polite">
+            <article
+              class="hero-slide hero-slide-market is-active"
+              aria-hidden="false"
+            >
+              <div class="banner-copy">
+                <span class="hero-kicker">SHOP SMART · LIVE BETTER</span>
+                <h1>Zambia, your <em>marketplace is here.</em></h1>
+                <p>
+                  From everyday essentials to exciting new finds, discover more in
+                  one place.
+                </p>
+                <button class="cta" type="button" data-scroll="tiles">
+                  Explore the marketplace →
+                </button>
+              </div>
+              <span class="hero-image-credit">VOSIVOSI · ZAMBIA</span>
+            </article>
 
-<div class="toast" id="toast" role="status"></div>
+            <article class="hero-slide hero-slide-products" aria-hidden="true">
+              <div class="banner-copy">
+                <span class="hero-kicker">GOOD FINDS FOR EVERYDAY LIFE</span>
+                <h1>Find what makes life <em>easier.</em></h1>
+                <p>
+                  Explore phones, fashion, home upgrades, beauty and power essentials
+                  from one marketplace.
+                </p>
+                <button class="cta" type="button" data-scroll="tiles">
+                  Shop popular categories →
+                </button>
+              </div>
+              <span class="hero-image-credit">PRODUCTS FOR EVERYDAY LIFE</span>
+            </article>
 
-<dialog class="account-dialog" id="accountDialog" aria-labelledby="accountTitle">
-  <button class="dialog-close" type="button" data-close="accountDialog" aria-label="Close">×</button>
-  <section id="authPanel">
-    <p class="dialog-kicker">YOUR VOSIVOSI ACCOUNT</p>
-    <h2 id="accountTitle">Sign in</h2>
-    <p class="dialog-intro">One account for shopping and, whenever you're ready, selling on VOSIVOSI.</p>
-    <form id="authForm">
-      <label for="authEmail">Email address</label>
-      <input id="authEmail" type="email" autocomplete="email" maxlength="254" required>
-      <label for="authPassword">Password</label>
-      <input id="authPassword" type="password" autocomplete="current-password" minlength="8" required>
-      <button class="cta dialog-submit" id="authSubmit" type="submit">Sign in</button>
-    </form>
-    <button class="text-action" id="authModeToggle" type="button">New to VOSIVOSI? Create an account</button>
-    <p class="form-message" id="authMessage" role="status" aria-live="polite"></p>
-  </section>
-  <section id="buyerAccountPanel" hidden>
-    <p class="dialog-kicker">YOUR VOSIVOSI ACCOUNT</p>
-    <h2 id="buyerWelcome">Your account</h2>
-    <p class="dialog-intro" id="buyerEmail"></p>
-    <div class="account-tabs" role="tablist" aria-label="Account sections">
-      <button type="button" class="account-tab is-active" data-account-tab="profile" aria-selected="true">Profile</button>
-      <button type="button" class="account-tab" data-account-tab="addresses" aria-selected="false">Delivery addresses</button>
-      <button type="button" class="account-tab" data-account-tab="orders" aria-selected="false">Orders</button>
-    </div>
-    <section class="account-view" id="buyerProfileView">
-      <h3>Personal details</h3>
-      <form id="buyerProfileForm">
-        <label for="buyerFullName">Full name</label>
-        <input id="buyerFullName" maxlength="120" autocomplete="name" required>
-        <label for="buyerPhone">Phone number</label>
-        <input id="buyerPhone" type="tel" maxlength="30" autocomplete="tel">
-        <button class="cta dialog-submit" id="buyerProfileSave" type="submit">Save details</button>
-      </form>
-      <p class="form-message" id="buyerProfileMessage" role="status" aria-live="polite"></p>
-      <div class="seller-status-card account-seller-card" id="buyerSellerStatus" hidden>
-        <strong>Seller account</strong><p id="buyerSellerSummary"></p>
-        <a id="sellerDashboardLink" class="cta dialog-submit" href="seller.html" hidden>Open Seller Centre →</a>
+            <article class="hero-slide hero-slide-sellers" aria-hidden="true">
+              <div class="banner-copy">
+                <span class="hero-kicker">LOCAL SELLERS · MORE TO DISCOVER</span>
+                <h1>Shop local. <em>Discover more.</em></h1>
+                <p>
+                  Meet the people behind the products and discover sellers bringing
+                  more choice to shoppers across Zambia.
+                </p>
+                <button class="cta" type="button" data-scroll="sellerPromo">
+                  Discover local sellers →
+                </button>
+              </div>
+              <span class="hero-image-credit">ZAMBIAN MARKETPLACE</span>
+            </article>
+          </div>
+          <button
+            class="hero-arrow hero-prev"
+            type="button"
+            aria-label="Previous banner"
+          >
+            ‹
+          </button>
+          <button
+            class="hero-arrow hero-next"
+            type="button"
+            aria-label="Next banner"
+          >
+            ›
+          </button>
+          <div class="hero-dots" role="group" aria-label="Choose banner">
+            <button
+              class="hero-dot is-active"
+              type="button"
+              aria-label="Show banner 1"
+              aria-pressed="true"
+            ></button>
+            <button
+              class="hero-dot"
+              type="button"
+              aria-label="Show banner 2"
+              aria-pressed="false"
+            ></button>
+            <button
+              class="hero-dot"
+              type="button"
+              aria-label="Show banner 3"
+              aria-pressed="false"
+            ></button>
+          </div>
+        </div>
+
+        <div class="side">
+          <div class="mini">
+            <h3>Sell on VOSIVOSI</h3>
+            <p>Open your shop and reach buyers from Livingstone to Kitwe.</p>
+          </div>
+          <div class="mini">
+            <h3>Load-shedding ready</h3>
+            <p>Power banks, solar kits and inverters in one place.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="perks">
+        <div class="perk">
+          <b>Payment options</b>Mobile money integration is being prepared
+        </div>
+        <div class="perk">
+          <b>Delivery</b>Delivery arrangements are being finalised
+        </div>
+        <div class="perk"><b>Local marketplace</b>Discover Zambian sellers</div>
+        <div class="perk"><b>More choice</b>Everyday products in one place</div>
+      </section>
+
+      <h2 class="sec">Shop by category</h2>
+      <div class="tiles" id="tiles"></div>
+
+      <h2 class="sec" id="deals">
+        <span id="gtitle">Today's deals</span>
+        <a href="#deals" id="reset">View all</a>
+      </h2>
+      <div class="grid" id="grid"></div>
+      <div class="load-more-wrap" id="loadMoreWrap" hidden>
+        <button class="cta" id="loadMoreBtn" type="button">
+          Load more products
+        </button>
       </div>
-      <button class="text-action" id="buyerApplySeller" type="button">Become a VOSIVOSI seller</button>
-      <button class="text-action" id="signOutBtn" type="button">Sign out</button>
-    </section>
-    <section class="account-view" id="buyerAddressesView" hidden>
-      <div class="account-section-heading"><div><h3>Delivery addresses</h3><p>Save addresses for a faster checkout.</p></div>
-        <button class="account-small-button" id="addBuyerAddress" type="button">+ Add address</button></div>
-      <div id="buyerAddressList" class="buyer-address-list"></div>
-      <form id="buyerAddressForm" class="buyer-address-form" hidden>
-        <h4 id="buyerAddressFormTitle">Add delivery address</h4><input id="buyerAddressId" type="hidden">
-        <label for="buyerAddressLabel">Address label</label><input id="buyerAddressLabel" maxlength="40" placeholder="Home, Work..." required>
-        <label for="buyerRecipient">Recipient name</label><input id="buyerRecipient" maxlength="120" autocomplete="name" required>
-        <label for="buyerAddressPhone">Phone number</label><input id="buyerAddressPhone" type="tel" maxlength="30" autocomplete="tel" required>
-        <label for="buyerAddressLine1">Street address / area</label><input id="buyerAddressLine1" maxlength="180" autocomplete="address-line1" required>
-        <label for="buyerAddressLine2">Apartment, landmark or extra detail (optional)</label><input id="buyerAddressLine2" maxlength="180" autocomplete="address-line2">
-        <label for="buyerAddressCity">City or town</label><input id="buyerAddressCity" maxlength="80" autocomplete="address-level2" required>
-        <label for="buyerAddressProvince">Province (optional)</label><input id="buyerAddressProvince" maxlength="80" autocomplete="address-level1">
-        <label for="buyerAddressPostal">Postal code (optional)</label><input id="buyerAddressPostal" maxlength="20" autocomplete="postal-code">
-        <label for="buyerAddressInstructions">Delivery instructions (optional)</label><textarea id="buyerAddressInstructions" rows="2" maxlength="500"></textarea>
-        <label class="account-check"><input id="buyerAddressDefault" type="checkbox"> Make this my default address</label>
-        <div class="account-form-actions"><button class="cta" id="buyerAddressSave" type="submit">Save address</button>
-          <button class="account-cancel-button" id="buyerAddressCancel" type="button">Cancel</button></div>
-        <p class="form-message" id="buyerAddressMessage" role="status" aria-live="polite"></p>
-      </form>
-    </section>
-    <section class="account-view" id="buyerOrdersView" hidden>
-      <h3>Your orders</h3>
-      <div id="buyerOrderList" class="buyer-order-list">
-        <div class="account-empty-state"><strong>No orders yet</strong><p>Your VOSIVOSI purchases and delivery updates will appear here.</p></div>
+
+      <div class="promo" id="sellerPromo">
+        <div>
+          <h3>Become a VOSIVOSI seller</h3>
+          <p>List your products and reach shoppers across Zambia.</p>
+        </div>
+        <button class="cta" id="sellerApplyBtn" type="button">
+          Apply to become a seller →
+        </button>
       </div>
-      <p class="form-message" id="buyerOrdersMessage" role="status" aria-live="polite"></p>
-    </section>
-  </section>
-  <section id="sellerStatusPanel" hidden></section>
-</dialog>
+    </main>
 
-<dialog class="account-dialog" id="sellerDialog" aria-labelledby="sellerTitle">
-  <button class="dialog-close" type="button" data-close="sellerDialog" aria-label="Close">×</button>
-  <p class="dialog-kicker">JOIN THE MARKETPLACE</p>
-  <h2 id="sellerTitle">Apply to sell on VOSIVOSI</h2>
-  <p class="dialog-intro">Start with a few details. We'll review your application before your shop goes live.</p>
-  <form id="sellerForm">
-    <label for="sellerType">Seller type</label>
-    <select id="sellerType" required>
-      <option value="individual">Individual seller</option>
-      <option value="business">Registered business</option>
-    </select>
-    <label for="sellerName" id="sellerNameLabel">Your name</label>
-    <input id="sellerName" maxlength="100" required>
-    <label for="sellerEmail">Contact email</label>
-    <input id="sellerEmail" type="email" maxlength="254" required>
-    <label for="sellerPhone">Phone number</label>
-    <input id="sellerPhone" type="tel" maxlength="30" required>
-    <label for="sellerCity">City or town in Zambia</label>
-    <input id="sellerCity" maxlength="80" required>
-    <label for="sellerDescription">What would you like to sell? (optional)</label>
-    <textarea id="sellerDescription" rows="3" maxlength="1000"></textarea>
-    <button class="cta dialog-submit" type="submit">Submit application</button>
-  </form>
-  <p class="form-message" id="sellerMessage" role="status"></p>
-</dialog>
+    <footer>
+      <div class="wrap">
+        <div class="fgrid">
+          <div>
+            <h4>VOSIVOSI</h4>
+            <ul>
+              <li>
+                <button
+                  class="footer-link-btn"
+                  type="button"
+                  data-info-topic="about"
+                >
+                  About us
+                </button>
+              </li>
+              <li>
+                <button
+                  class="footer-link-btn"
+                  type="button"
+                  data-info-topic="terms"
+                >
+                  Marketplace terms &amp; privacy
+                </button>
+              </li>
+              <li>
+                <button
+                  class="footer-link-btn"
+                  type="button"
+                  data-scroll="sellerPromo"
+                >
+                  Sell with us
+                </button>
+              </li>
+            </ul>
+          </div>
+          <div>
+            <h4>Help</h4>
+            <ul>
+              <li>
+                <button
+                  class="footer-link-btn"
+                  type="button"
+                  data-open-orders="true"
+                >
+                  Track my order
+                </button>
+              </li>
+              <li>
+                <button
+                  class="footer-link-btn"
+                  type="button"
+                  data-info-topic="delivery"
+                >
+                  Delivery information
+                </button>
+              </li>
+              <li>
+                <button
+                  class="footer-link-btn"
+                  type="button"
+                  data-info-topic="returns"
+                >
+                  Returns &amp; buyer protection
+                </button>
+              </li>
+              <li>
+                <button
+                  class="footer-link-btn"
+                  type="button"
+                  data-info-topic="support"
+                >
+                  Contact support
+                </button>
+              </li>
+            </ul>
+          </div>
+          <div>
+            <h4>Shop</h4>
+            <ul>
+              <li>
+                <button
+                  class="footer-link-btn"
+                  type="button"
+                  data-footer-cat="Electronics"
+                >
+                  Electronics
+                </button>
+              </li>
+              <li>
+                <button
+                  class="footer-link-btn"
+                  type="button"
+                  data-footer-cat="Fashion"
+                >
+                  Fashion
+                </button>
+              </li>
+              <li>
+                <button
+                  class="footer-link-btn"
+                  type="button"
+                  data-footer-cat="Solar &amp; Power"
+                >
+                  Solar &amp; Power
+                </button>
+              </li>
+              <li>
+                <button
+                  class="footer-link-btn"
+                  type="button"
+                  data-footer-cat="Home &amp; Kitchen"
+                >
+                  Home &amp; Kitchen
+                </button>
+              </li>
+            </ul>
+          </div>
+          <div>
+            <h4>Payment integrations in progress</h4>
+            <div class="pay">
+              <span>MTN MoMo — planned</span>
+              <span>Airtel Money — planned</span>
+              <span>Zamtel Kwacha — planned</span>
+              <span>Card payments — planned</span>
+            </div>
+          </div>
+        </div>
+        <div class="copy">© 2026 VOSIVOSI Zambia. All rights reserved.</div>
+      </div>
+    </footer>
 
-<script src="config.js"></script>
-<script src="products.js"></script>
-<script src="app.js"></script>
-<script type="module" src="account.js"></script>
+    <div class="overlay" id="ov"></div>
+    <aside
+      class="drawer"
+      id="drawer"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Shopping cart"
+      aria-hidden="true"
+    >
+      <div class="dh">
+        <span>Your Cart</span
+        ><button id="closecart" type="button" aria-label="Close cart">×</button>
+      </div>
+      <div class="items" id="items"></div>
+      <div class="df">
+        <div class="tot"><span>Total</span><span id="total">K0.00</span></div>
+        <button class="pay-btn" id="checkout" type="button">
+          Checkout opening soon
+        </button>
+      </div>
+    </aside>
 
-</body>
+    <dialog
+      class="account-dialog checkout-dialog"
+      id="checkoutDialog"
+      aria-labelledby="checkoutTitle"
+    >
+      <button
+        class="dialog-close"
+        type="button"
+        id="checkoutClose"
+        aria-label="Close checkout"
+      >
+        ×
+      </button>
+      <p class="dialog-kicker">SECURE CHECKOUT</p>
+      <h2 id="checkoutTitle">Review your order</h2>
+      <p class="dialog-intro">
+        Your product prices and stock will be checked again before the order is
+        created.
+      </p>
+      <form id="checkoutForm">
+        <label for="checkoutAddress">Delivery address</label>
+        <select id="checkoutAddress" required>
+          <option value="">Loading saved addresses…</option>
+        </select>
+        <div class="checkout-address-preview" id="checkoutAddressPreview">
+          Choose a saved delivery address.
+        </div>
+        <div class="checkout-total-row">
+          <span>Products subtotal</span><strong id="checkoutSubtotal">K0.00</strong>
+        </div>
+        <p class="checkout-note">
+          Delivery fee and delivery arrangements are not included yet. VOSIVOSI will
+          confirm them before payment. No payment is collected at this stage.
+        </p>
+        <button class="cta dialog-submit" id="checkoutSubmit" type="submit">
+          Place order request
+        </button>
+      </form>
+      <div id="checkoutNoAddress" class="account-empty-state" hidden>
+        <strong>No saved delivery address</strong>
+        <p>Add a Zambia delivery address to continue.</p>
+        <button class="account-small-button" id="checkoutAddAddress" type="button">
+          Add delivery address
+        </button>
+      </div>
+      <div id="checkoutSuccess" class="checkout-success" hidden>
+        <strong>Order request created</strong>
+        <p id="checkoutSuccessNumber"></p>
+        <p id="checkoutSuccessDetails"></p>
+        <p>
+          No payment has been collected. Payment and delivery charges will be
+          confirmed separately.
+        </p>
+        <button class="cta dialog-submit" id="checkoutDone" type="button">
+          Continue shopping
+        </button>
+      </div>
+      <p
+        class="form-message"
+        id="checkoutMessage"
+        role="status"
+        aria-live="polite"
+      ></p>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <dialog class="account-dialog" id="accountDialog" aria-labelledby="accountTitle">
+      <button
+        class="dialog-close"
+        type="button"
+        data-close="accountDialog"
+        aria-label="Close"
+      >
+        ×
+      </button>
+      <section id="authPanel">
+        <p class="dialog-kicker">YOUR VOSIVOSI ACCOUNT</p>
+        <h2 id="accountTitle">Sign in</h2>
+        <p class="dialog-intro" id="authIntro">
+          One account for shopping and, whenever you're ready, selling on VOSIVOSI.
+        </p>
+        <form id="authForm">
+          <div id="authEmailGroup">
+            <label for="authEmail">Email address</label>
+            <input
+              id="authEmail"
+              type="email"
+              autocomplete="email"
+              maxlength="254"
+              required
+            />
+          </div>
+          <div id="authPasswordGroup">
+            <label for="authPassword" id="authPasswordLabel">Password</label>
+            <input
+              id="authPassword"
+              type="password"
+              autocomplete="current-password"
+              minlength="10"
+              required
+            />
+          </div>
+          <button class="cta dialog-submit" id="authSubmit" type="submit">
+            Sign in
+          </button>
+        </form>
+        <button class="text-action" id="authForgotToggle" type="button">
+          Forgot your password?
+        </button>
+        <button class="text-action" id="authModeToggle" type="button">
+          New to VOSIVOSI? Create an account
+        </button>
+        <p
+          class="form-message"
+          id="authMessage"
+          role="status"
+          aria-live="polite"
+        ></p>
+      </section>
+      <section id="buyerAccountPanel" hidden>
+        <p class="dialog-kicker">YOUR VOSIVOSI ACCOUNT</p>
+        <h2 id="buyerWelcome">Your account</h2>
+        <p class="dialog-intro" id="buyerEmail"></p>
+        <div class="account-tabs" role="tablist" aria-label="Account sections">
+          <button
+            type="button"
+            role="tab"
+            id="tabBtnProfile"
+            aria-controls="buyerProfileView"
+            class="account-tab is-active"
+            data-account-tab="profile"
+            aria-selected="true"
+          >
+            Profile
+          </button>
+          <button
+            type="button"
+            role="tab"
+            id="tabBtnAddresses"
+            aria-controls="buyerAddressesView"
+            class="account-tab"
+            data-account-tab="addresses"
+            aria-selected="false"
+            tabindex="-1"
+          >
+            Delivery addresses
+          </button>
+          <button
+            type="button"
+            role="tab"
+            id="tabBtnOrders"
+            aria-controls="buyerOrdersView"
+            class="account-tab"
+            data-account-tab="orders"
+            aria-selected="false"
+            tabindex="-1"
+          >
+            Orders
+          </button>
+        </div>
+        <section
+          class="account-view"
+          id="buyerProfileView"
+          role="tabpanel"
+          aria-labelledby="tabBtnProfile"
+        >
+          <h3>Personal details</h3>
+          <form id="buyerProfileForm">
+            <label for="buyerFullName">Full name</label>
+            <input id="buyerFullName" maxlength="120" autocomplete="name" required />
+            <label for="buyerPhone">Phone number</label>
+            <input id="buyerPhone" type="tel" maxlength="30" autocomplete="tel" />
+            <button class="cta dialog-submit" id="buyerProfileSave" type="submit">
+              Save details
+            </button>
+          </form>
+          <p
+            class="form-message"
+            id="buyerProfileMessage"
+            role="status"
+            aria-live="polite"
+          ></p>
+          <div
+            class="seller-status-card account-seller-card"
+            id="buyerSellerStatus"
+            hidden
+          >
+            <strong>Seller account</strong>
+            <p id="buyerSellerSummary"></p>
+            <a
+              id="sellerDashboardLink"
+              class="cta dialog-submit"
+              href="seller.html"
+              hidden
+              >Open Seller Centre →</a
+            >
+          </div>
+          <button class="text-action" id="buyerApplySeller" type="button">
+            Become a VOSIVOSI seller
+          </button>
+          <button class="text-action" id="signOutBtn" type="button">Sign out</button>
+        </section>
+        <section
+          class="account-view"
+          id="buyerAddressesView"
+          role="tabpanel"
+          aria-labelledby="tabBtnAddresses"
+          hidden
+        >
+          <div class="account-section-heading">
+            <div>
+              <h3>Delivery addresses</h3>
+              <p>Save addresses for a faster checkout.</p>
+            </div>
+            <button class="account-small-button" id="addBuyerAddress" type="button">
+              + Add address
+            </button>
+          </div>
+          <div id="buyerAddressList" class="buyer-address-list"></div>
+          <form id="buyerAddressForm" class="buyer-address-form" hidden>
+            <h4 id="buyerAddressFormTitle">Add delivery address</h4>
+            <input id="buyerAddressId" type="hidden" />
+            <label for="buyerAddressLabel">Address label</label
+            ><input
+              id="buyerAddressLabel"
+              maxlength="40"
+              placeholder="Home, Work..."
+              required
+            />
+            <label for="buyerRecipient">Recipient name</label
+            ><input
+              id="buyerRecipient"
+              maxlength="120"
+              autocomplete="name"
+              required
+            />
+            <label for="buyerAddressPhone">Phone number</label
+            ><input
+              id="buyerAddressPhone"
+              type="tel"
+              maxlength="30"
+              autocomplete="tel"
+              required
+            />
+            <label for="buyerAddressLine1">Street address / area</label
+            ><input
+              id="buyerAddressLine1"
+              maxlength="180"
+              autocomplete="address-line1"
+              required
+            />
+            <label for="buyerAddressLine2"
+              >Apartment, landmark or extra detail (optional)</label
+            ><input
+              id="buyerAddressLine2"
+              maxlength="180"
+              autocomplete="address-line2"
+            />
+            <label for="buyerAddressCity">City or town</label
+            ><input
+              id="buyerAddressCity"
+              maxlength="80"
+              autocomplete="address-level2"
+              required
+            />
+            <label for="buyerAddressProvince">Province (optional)</label
+            ><input
+              id="buyerAddressProvince"
+              maxlength="80"
+              autocomplete="address-level1"
+            />
+            <label for="buyerAddressPostal">Postal code (optional)</label
+            ><input
+              id="buyerAddressPostal"
+              maxlength="20"
+              autocomplete="postal-code"
+            />
+            <label for="buyerAddressInstructions"
+              >Delivery instructions (optional)</label
+            ><textarea
+              id="buyerAddressInstructions"
+              rows="2"
+              maxlength="500"
+            ></textarea>
+            <label class="account-check"
+              ><input id="buyerAddressDefault" type="checkbox" /> Make this my
+              default address</label
+            >
+            <div class="account-form-actions">
+              <button class="cta" id="buyerAddressSave" type="submit">
+                Save address
+              </button>
+              <button
+                class="account-cancel-button"
+                id="buyerAddressCancel"
+                type="button"
+              >
+                Cancel
+              </button>
+            </div>
+            <p
+              class="form-message"
+              id="buyerAddressMessage"
+              role="status"
+              aria-live="polite"
+            ></p>
+          </form>
+        </section>
+        <section
+          class="account-view"
+          id="buyerOrdersView"
+          role="tabpanel"
+          aria-labelledby="tabBtnOrders"
+          hidden
+        >
+          <h3>Your orders</h3>
+          <div id="buyerOrderList" class="buyer-order-list">
+            <div class="account-empty-state">
+              <strong>No orders yet</strong>
+              <p>Your VOSIVOSI purchases and delivery updates will appear here.</p>
+            </div>
+          </div>
+          <p
+            class="form-message"
+            id="buyerOrdersMessage"
+            role="status"
+            aria-live="polite"
+          ></p>
+        </section>
+      </section>
+      <section id="sellerStatusPanel" hidden></section>
+    </dialog>
+
+    <dialog class="account-dialog" id="sellerDialog" aria-labelledby="sellerTitle">
+      <button
+        class="dialog-close"
+        type="button"
+        data-close="sellerDialog"
+        aria-label="Close"
+      >
+        ×
+      </button>
+      <p class="dialog-kicker">JOIN THE MARKETPLACE</p>
+      <h2 id="sellerTitle">Apply to sell on VOSIVOSI</h2>
+      <p class="dialog-intro">
+        Start with a few details. We'll review your application before your shop goes
+        live.
+      </p>
+      <form id="sellerForm">
+        <label for="sellerType">Seller type</label>
+        <select id="sellerType" required>
+          <option value="individual">Individual seller</option>
+          <option value="business">Registered business</option>
+        </select>
+        <label for="sellerName" id="sellerNameLabel">Your name</label>
+        <input id="sellerName" maxlength="100" required />
+        <label for="sellerEmail">Contact email</label>
+        <input id="sellerEmail" type="email" maxlength="254" required />
+        <label for="sellerPhone">Phone number</label>
+        <input id="sellerPhone" type="tel" maxlength="30" required />
+        <label for="sellerCity">City or town in Zambia</label>
+        <input id="sellerCity" maxlength="80" required />
+        <label for="sellerDescription"
+          >What would you like to sell? (optional)</label
+        >
+        <textarea id="sellerDescription" rows="3" maxlength="1000"></textarea>
+        <button class="cta dialog-submit" type="submit">Submit application</button>
+      </form>
+      <p class="form-message" id="sellerMessage" role="status"></p>
+    </dialog>
+
+    <dialog class="account-dialog" id="infoDialog" aria-labelledby="infoDialogTitle">
+      <button
+        class="dialog-close"
+        type="button"
+        data-close="infoDialog"
+        aria-label="Close information dialog"
+      >
+        ×
+      </button>
+      <p class="dialog-kicker" id="infoDialogKicker">VOSIVOSI ZAMBIA</p>
+      <h2 id="infoDialogTitle">Marketplace information</h2>
+      <div class="info-dialog-body" id="infoDialogBody"></div>
+    </dialog>
+
+    <script src="config.js"></script>
+    <script src="products.js"></script>
+    <script type="module" src="lib/vosivosi-shared.js"></script>
+    <script type="module" src="app.js"></script>
+    <script type="module" src="account.js"></script>
+  </body>
 </html>
